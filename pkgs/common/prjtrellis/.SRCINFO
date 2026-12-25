@@ -1,0 +1,27 @@
+pkgbase = prjtrellis
+	pkgdesc = Matched Project Trellis tools and ECP5 database for Atelier
+	pkgver = 1.4.r1303.g8e1feb3a
+	pkgrel = 1
+	url = https://github.com/YosysHQ/prjtrellis
+	arch = x86_64
+	license = custom:ISC
+	license = custom:CC0
+	makedepends = git
+	makedepends = cmake
+	makedepends = boost
+	makedepends = python
+	source = prjtrellis::git+https://github.com/YosysHQ/prjtrellis.git#commit=8e1feb3a8f8740962c409f85dc2e90bc2b178306
+	sha256sums = SKIP
+
+pkgname = prjtrellis-db
+	pkgdesc = Project Trellis database pinned by the matching libtrellis commit
+	conflicts = prjtrellis-db-git
+	conflicts = prjtrellis-db-nightly
+
+pkgname = prjtrellis
+	pkgdesc = Project Trellis libtrellis, pytrellis and utilities matched to the ECP5 database
+	depends = boost-libs
+	depends = python
+	depends = prjtrellis-db=1.4.r1303.g8e1feb3a-1
+	conflicts = prjtrellis-git
+	conflicts = prjtrellis-nightly

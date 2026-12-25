@@ -1,0 +1,19 @@
+// Atelier shell profile: Noctalia.
+// Autostart Noctalia and apply blur/backdrop rules for its layer surfaces.
+spawn-at-startup "noctalia"
+
+layer-rule {
+    match namespace="^noctalia-(panel|dock|notification|osd)$"
+
+    background-effect {
+        blur true
+        xray false
+        noise 0.01
+        saturation 1.1
+    }
+}
+
+layer-rule {
+    match namespace="^noctalia-backdrop"
+    place-within-backdrop true
+}

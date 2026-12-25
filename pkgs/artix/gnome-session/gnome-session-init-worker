@@ -1,0 +1,169 @@
+#!/bin/bash
+# gnome-session's init worker for systems without systemd. gnome-session
+# (leader-main.c) sets up and exports the session environment, then execs
+# this with the session name; upstream's worker instead starts systemd user
+# units. This runs the same components, in the units' order, as children of
+# the login session, so that gdm and polkit find them in it.
+set -euo pipefail
+session=${1:?session name required}
+case "$session" in *[!a-zA-Z0-9_-]*) exit 2 ;; esac
+: "${XDG_RUNTIME_DIR:?runtime directory is missing}"
+# One activation environment per user: refuse a second concurrent session.
+exec 9>"$XDG_RUNTIME_DIR/gnome-session.lock"
+flock -n 9 || { echo 'A GNOME session is already active for this user' >&2; exit 1; }
+conf=/usr/lib/gnome-session/sessions
+local_conf=/etc/gnome-session/sessions
+
+declare -A name_of=() restarts=()
+monitor=
+spawn() {
+    local component=$1
+    case "$component" in
+        gnome-session-service)
+            /usr/lib/gnome-session-service --session="$session" 9>&- & ;;
+        gnome-shell)
+            case "$session" in
+                gnome-login) mode=gdm ;;
+                gnome-initial-setup) mode=initial-setup ;;
+                *) mode=user ;;
+            esac
+            /usr/bin/gnome-shell --mode="$mode" --wayland-display="$wayland_display" 9>&- & ;;
+        gsd-*)
+            WAYLAND_DISPLAY=$wayland_display "/usr/lib/$component" 9>&- & ;;
+        *) echo "Unknown session component: $component" >&2; return 1 ;;
+    esac
+    name_of[$!]=$component
+}
+stop() {
+    trap '' TERM INT HUP
+    local pid
+    if [[ -n "$monitor" ]]; then
+        kill "$monitor" 2>/dev/null || true
+        wait "$monitor" 2>/dev/null || true
+    fi
+    for pid in "${!name_of[@]}"; do kill "$pid" 2>/dev/null || true; done
+    # Each pid on its own: a bare wait can spin forever on a job that bash
+    # lists as running but has already reaped (ECHILD).
+    for pid in "${!name_of[@]}"; do wait "$pid" 2>/dev/null || true; done
+    # As org.gnome.Shell@wayland.service's ExecStopPost, unless the runtime
+    # directory (and so the bus) already belongs to a newer login.
+    if [[ /proc/self/fd/9 -ef "$XDG_RUNTIME_DIR/gnome-session.lock" ]]; then
+        dbus-update-activation-environment WAYLAND_DISPLAY= DISPLAY= \
+            XAUTHORITY= GNOME_SETUP_DISPLAY= 2>/dev/null || true
+    fi
+}
+trap stop EXIT
+trap 'exit 0' TERM INT HUP
+
+# Components: the session's list if it has one, else the full desktop.
+if [[ -f "$conf/$session" ]]; then
+    mapfile -t components < <(sed '/^#/d;/^$/d' "$conf/$session")
+else
+    components=(gnome-session-service gnome-shell)
+    for plugin in a11y-settings color datetime housekeeping keyboard media-keys \
+        power print-notifications rfkill screensaver-proxy smartcard sound \
+        usb-protection wwan; do
+        components+=("gsd-$plugin")
+    done
+fi
+plugins=()
+for component in "${components[@]}"; do
+    [[ "$component" = gsd-* ]] || continue
+    [[ -f "$local_conf/$session.disabled" ]] &&
+        grep -qxF "$component" "$local_conf/$session.disabled" && continue
+    # These plugins only idle without their system daemon; installing the
+    # daemon brings the plugin back at the next login.
+    case "$component" in
+        gsd-print-notifications) backend=cupsd ;;
+        gsd-smartcard) backend=pcscd ;;
+        gsd-usb-protection) backend=usbguard-daemon ;;
+        gsd-wwan) backend=ModemManager ;;
+        # Started by the shell through systemd once Xwayland runs
+        # (gnome-session-x11-services-ready.target); not supported here yet.
+        gsd-xsettings) continue ;;
+        *) backend= ;;
+    esac
+    [[ -z "$backend" || -x "/usr/bin/$backend" ]] || continue
+    plugins+=("$component")
+done
+
+# The compositor's socket name, chosen here so the plugins can be given it.
+n=0
+while [[ -e "$XDG_RUNTIME_DIR/wayland-$n" || -e "$XDG_RUNTIME_DIR/wayland-$n.lock" ]]; do
+    n=$((n + 1))
+done
+wayland_display=wayland-$n
+
+# gnome-session 51 skips the autostart entries that set
+# X-GNOME-Autostart-Phase; upstream's systemd user units stand in for them.
+# As xdg-user-dirs.service, and as gnome-keyring's pkcs11, secrets and ssh
+# entries, whose SSH_AUTH_SOCK gnome-session used to export.
+if [[ "$session" != gnome-login ]]; then
+    if command -v xdg-user-dirs-update >/dev/null; then
+        xdg-user-dirs-update 9>&- || true
+    fi
+    if command -v gnome-keyring-daemon >/dev/null; then
+        keyring_env=()
+        while IFS= read -r line; do
+            case "$line" in
+                SSH_AUTH_SOCK=?* | GNOME_KEYRING_CONTROL=?*)
+                    export "${line?}"
+                    keyring_env+=("${line%%=*}") ;;
+            esac
+        done < <(gnome-keyring-daemon --start --components=pkcs11,secrets,ssh 9>&-)
+        if [[ ${#keyring_env[@]} -gt 0 ]]; then
+            dbus-update-activation-environment "${keyring_env[@]}" 9>&- || true
+        fi
+    fi
+fi
+
+spawn gnome-session-service
+gdbus wait --session --timeout 30 org.gnome.SessionManager
+# gnome-session stays in its initialization phase, the only one that accepts
+# mutter's Setenv(WAYLAND_DISPLAY), until Initialized; upstream's
+# gnome-session-signal-init.service calls it once the shell is ready
+# (Type=notify). Without systemd the shell reports readiness by registering
+# as a client (gnome-shell revert-remove-gsm.patch), after that Setenv. Match
+# the call itself: ClientAdded does not say who registered, and
+# at-spi-bus-launcher and the settings daemons register before the shell.
+ready="$XDG_RUNTIME_DIR/gnome-session-ready.fifo"
+rm -f "$ready" && mkfifo -m600 "$ready"
+dbus-monitor --session "type='method_call',interface='org.gnome.SessionManager',member='RegisterClient',arg0='org.gnome.Shell.desktop'" \
+    > "$ready" 9>&- & monitor=$!
+exec 8<"$ready"
+rm -f "$ready"
+spawn gnome-shell
+if ! timeout 30 grep -q -m1 'member=RegisterClient' <&8; then
+    echo 'GNOME Shell did not register with the session manager' >&2
+    exit 1
+fi
+gdbus call --session --dest org.gnome.SessionManager \
+    --object-path /org/gnome/SessionManager \
+    --method org.gnome.SessionManager.Initialized >/dev/null
+kill "$monitor" 2>/dev/null || true
+exec 8<&-
+wait "$monitor" 2>/dev/null || true
+monitor=
+
+# gnome-session-initialized.target reached: the settings daemons follow.
+for plugin in "${plugins[@]}"; do spawn "$plugin"; done
+
+# The session ends with its manager or its shell, as upstream; a settings
+# daemon restarts on failure (Restart=on-failure, at most five times).
+while :; do
+    status=0
+    wait -n -p finished_pid "${!name_of[@]}" || status=$?
+    # wait returns 127 without setting the variable when no children remain.
+    [[ -n "${finished_pid:-}" ]] || exit 1
+    component=${name_of[$finished_pid]}
+    unset "name_of[$finished_pid]"
+    case "$component" in
+        gnome-session-service) exit 0 ;;
+        gnome-shell) exit 1 ;;
+    esac
+    count=${restarts[$component]:-0}
+    if [[ "$status" -ne 0 && "$count" -lt 5 ]]; then
+        restarts[$component]=$((count + 1))
+        spawn "$component"
+    fi
+done

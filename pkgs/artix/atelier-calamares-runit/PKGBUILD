@@ -1,0 +1,33 @@
+# Maintainer: Atelier Workstation contributors
+pkgname=atelier-calamares-runit
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Atelier Calamares integration for Artix Linux with Runit'
+arch=('any')
+license=('GPL-3.0-or-later')
+depends=('calamares' 'python')
+conflicts=('calamares-extensions')
+replaces=('calamares-extensions')
+source=(
+  'main.py'
+  'module.desc'
+  'atelier-runit.conf'
+  'LICENSE'
+)
+sha256sums=(
+  '51060e14aa51ea7a2c68ab7a80516c2d3f9ddf3db7ef6ff88bbeceb5bd3cdf94'
+  'a00150726bdcab850af46355cab8517182e9eb068b6caac028ca512cfeed24a8'
+  'd5ea49ef9bd15bc0638357b9bf98d748dd55ab2f405c3fae8b07c3234e99e305'
+  '8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903'
+)
+
+package() {
+  install -Dm755 "$srcdir/main.py" \
+    "$pkgdir/usr/lib/calamares/modules/atelier-runit/main.py"
+  install -Dm644 "$srcdir/module.desc" \
+    "$pkgdir/usr/lib/calamares/modules/atelier-runit/module.desc"
+  install -Dm644 "$srcdir/atelier-runit.conf" \
+    "$pkgdir/usr/share/calamares/modules/atelier-runit.conf"
+  install -Dm644 "$srcdir/LICENSE" \
+    "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

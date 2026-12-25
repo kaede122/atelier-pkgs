@@ -1,0 +1,5 @@
+g gdm 120 -
+g gdm-greeter -
+u gdm-greeter - "GDM Greeter" /run/gdm/home/gdm-greeter /bin/false
+m gdm gdm-greeter
+m video gdm-greeter

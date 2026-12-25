@@ -1,0 +1,84 @@
+#!/bin/sh
+set -eu
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+THEME_NAME=atelier-plymouth
+THEMES_DIR=/usr/share/plymouth/themes
+SOURCE_DIR="$SCRIPT_DIR/$THEME_NAME"
+TARGET_DIR="$THEMES_DIR/$THEME_NAME"
+
+usage() {
+    cat <<USAGE
+Usage: $0 [install]
+
+Install the Atelier Plymouth theme assets and select it as the default theme.
+This command does not edit mkinitcpio, GRUB, or init-system services.
+Run ./enable-boot-splash afterwards to configure mkinitcpio and GRUB.
+USAGE
+}
+
+if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
+    usage
+    exit 0
+fi
+if [ "${1:-install}" != "install" ] || [ "$#" -gt 1 ]; then
+    usage >&2
+    exit 2
+fi
+
+if [ "$(id -u)" -ne 0 ]; then
+    if command -v sudo >/dev/null 2>&1; then
+        exec sudo "$0" install
+    elif command -v doas >/dev/null 2>&1; then
+        exec doas "$0" install
+    else
+        echo "ERROR: run as root (sudo or doas not found)." >&2
+        exit 1
+    fi
+fi
+
+if [ ! -d "$SOURCE_DIR" ] || [ ! -f "$SOURCE_DIR/$THEME_NAME.plymouth" ]; then
+    echo "ERROR: theme source not found: $SOURCE_DIR" >&2
+    exit 1
+fi
+
+if ! command -v plymouth >/dev/null 2>&1 || ! command -v plymouthd >/dev/null 2>&1 || ! command -v plymouth-set-default-theme >/dev/null 2>&1; then
+    echo "ERROR: Plymouth commands are missing (plymouth, plymouthd, or plymouth-set-default-theme)." >&2
+    echo "Install the Artix Plymouth package first: pacman -S plymouth" >&2
+    exit 1
+fi
+
+install -d -m 0755 "$THEMES_DIR"
+STAGING_DIR="$THEMES_DIR/.${THEME_NAME}.staging.$$"
+BACKUP_DIR=""
+cleanup() {
+    rm -rf -- "$STAGING_DIR"
+}
+trap cleanup EXIT HUP INT TERM
+rm -rf -- "$STAGING_DIR"
+install -d -m 0755 "$STAGING_DIR"
+cp -a "$SOURCE_DIR/." "$STAGING_DIR/"
+
+if [ -e "$TARGET_DIR" ]; then
+    BACKUP_DIR="$THEMES_DIR/${THEME_NAME}.backup.$(date +%Y%m%d-%H%M%S)"
+    mv -- "$TARGET_DIR" "$BACKUP_DIR"
+    echo "Previous theme backed up to: $BACKUP_DIR"
+fi
+mv -- "$STAGING_DIR" "$TARGET_DIR"
+
+if ! plymouth-set-default-theme "$THEME_NAME"; then
+    echo "ERROR: could not select the Atelier Plymouth theme." >&2
+    if [ -d "$TARGET_DIR" ]; then rm -rf -- "$TARGET_DIR"; fi
+    if [ -n "$BACKUP_DIR" ] && [ -d "$BACKUP_DIR" ]; then
+        mv -- "$BACKUP_DIR" "$TARGET_DIR"
+    fi
+    exit 1
+fi
+
+printf '\nAtelier Plymouth theme installed (version %s).\n' "$(cat "$SCRIPT_DIR/VERSION" 2>/dev/null || echo unknown)"
+printf 'Theme directory: %s\n' "$TARGET_DIR"
+printf '\nNext steps for Artix/runit: \n'
+printf '  sudo ./enable-boot-splash\n'
+printf '  sudo ./silence-grub-loading\n'
+printf '  sudo ./configure-runit-splash disable\n'
+printf 'The initramfs and GRUB configuration have not been rebuilt by this installer.\n'

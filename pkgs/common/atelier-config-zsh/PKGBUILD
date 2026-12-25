@@ -1,0 +1,35 @@
+pkgname=atelier-config-zsh
+pkgver=1.1.1
+pkgrel=7
+pkgdesc='Atelier template: Zsh, Oh My Zsh, Powerlevel10k, and Aiko theme (Nuroneko)'
+arch=('any')
+url='https://github.com/AikoAii/nuroneko'
+license=('MIT' 'BSD')
+depends=('zsh')
+optdepends=(
+  'fastfetch: terminal welcome profiles in .zshrc'
+  'neofetch: neo/neofetch crest commands for Kitty/Ghostty in .zshrc'
+  'yazi: y wrapper function in .zshrc'
+  'git: git aliases in .zshrc'
+  'wget: wget wrapper function with XDG HSTS file'
+)
+source=(
+  'oh-my-zsh.tar.zst'
+  '.zshrc'
+  '.p10k.zsh'
+  'LICENSE'
+)
+sha256sums=('20b69887b260173b1603ddd8c9e1161233cff4fc1c92b3fec30ef8ad13aec6e7'
+            '157768b0b27db6a285eb67ed92009fc69f9c817b5dc773a50ce7d6a79f33438e'
+            '5b4ac2cf4b85ea97c3c9c6e9926953f14ddd481800598f0ba6c824c291e8351f'
+            'ae648d90289d4a6c4858e3baa9961f498c690898ea99d31eb13a62c6aba8033d')
+
+package() {
+    local dest="$pkgdir/usr/share/atelier/configs/zsh"
+
+    install -d "$dest"
+    cp -a "$srcdir/.oh-my-zsh" "$dest/.oh-my-zsh"
+    install -Dm644 "$srcdir/.zshrc" "$dest/.zshrc"
+    install -Dm644 "$srcdir/.p10k.zsh" "$dest/.p10k.zsh"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/atelier-config-zsh/LICENSE"
+}

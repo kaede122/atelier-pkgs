@@ -1,0 +1,21 @@
+pkgname=atelier-config-wlogout
+pkgver=1.1.1
+pkgrel=2
+pkgdesc='Atelier template: Wlogout power menu style (Nuroneko)'
+arch=('any')
+url='https://github.com/AikoAii/nuroneko'
+license=('MIT')
+depends=('wlogout')
+source=(
+  'style.css'
+  'LICENSE'
+)
+sha256sums=(
+  'cf677814f2bb10aea7fd45e45238d3b0f4db90a1f36290611b07a1bc8f1e92b2'
+  'ae648d90289d4a6c4858e3baa9961f498c690898ea99d31eb13a62c6aba8033d'
+)
+
+package() {
+    install -Dm644 "$srcdir/style.css" "$pkgdir/usr/share/atelier/configs/wlogout/.config/wlogout/style.css"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/atelier-config-wlogout/LICENSE"
+}

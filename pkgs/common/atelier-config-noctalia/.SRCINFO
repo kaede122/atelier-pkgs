@@ -1,0 +1,14 @@
+pkgbase = atelier-config-noctalia
+	pkgdesc = Atelier template: universal Noctalia shell configuration
+	pkgver = 1.0.0
+	pkgrel = 2
+	url = https://noctalia.dev
+	arch = any
+	license = custom
+	depends = noctalia
+	source = noctalia-settings.toml
+	source = noctalia-state.toml
+	sha256sums = 1a971c696937caae552ba987e1a4a1b16d75acf61998d1045118edeff64604c1
+	sha256sums = ae58aa26e49f8d593f2050d04d68a7756bd2865766f46da53dd62f7afac695d6
+
+pkgname = atelier-config-noctalia

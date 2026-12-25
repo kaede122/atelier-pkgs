@@ -1,0 +1,149 @@
+---
+version: 1:51.2-2
+pkgbase:
+  name: gnome-shell
+  pkgdesc: Next generation desktop shell
+  pkgver: 51.2
+  pkgrel: 2
+  epoch: 1
+  url: https://gitlab.gnome.org/GNOME/gnome-shell
+  arch:
+    - x86_64
+  license:
+    - GPL-3.0-or-later
+  makedepends:
+    - asciidoc
+    - bash-completion
+    - evolution-data-server
+    - gi-docgen
+    - git
+    - glib2-devel
+    - gnome-keybindings
+    - gobject-introspection
+    - meson
+    - python-docutils
+    - sassc
+  depends:
+    - accountsservice
+    - at-spi2-core
+    - bash
+    - cairo
+    - dconf
+    - gcr-4
+    - gdk-pixbuf2
+    - gjs
+    - glib2
+    - glibc
+    - gnome-autoar
+    - gnome-desktop-4
+    - gnome-session
+    - gnome-settings-daemon
+    - graphene
+    - gsettings-desktop-schemas
+    - gtk4
+    - hicolor-icon-theme
+    - ibus
+    - json-glib
+    - libadwaita
+    - libcanberra-pulse
+    - libgcc
+    - libgdm
+    - libglvnd
+    - libgweather-4
+    - libibus
+    - libical
+    - libnm
+    - libnma-gtk4
+    - libpipewire
+    - libpulse
+    - libsecret
+    - libsoup3
+    - libx11
+    - libxext
+    - libxfixes
+    - mutter
+    - pango
+    - polkit
+    - unzip
+    - upower
+    - webkitgtk-6.0
+  source:
+    - git+https://gitlab.gnome.org/GNOME/gnome-shell.git#tag=51.2
+    - git+https://gitlab.gnome.org/GNOME/libgnome-volume-control.git#commit=0a4eda0cdc2deb352bebc70ec697c42af46094e4
+    - git+https://github.com/ptomato/jasmine-gjs.git#commit=856465dddbd92e82e574891e1ebc79e17d7b708a
+    - git+https://gitlab.gnome.org/GNOME/libshew.git#commit=d16afc40412b565d2bbecf80335f54a19a978009
+    - revert-remove-gsm.patch
+    - ibus-preedit-compat.patch
+  b2sums:
+    - 8bf4e0a85fd5257ec3b71c59c1ea50e46023cb2bda93bb5ef684de0958e0ad54769999c09df73fe87fbe6be75642e03ed3b78adf4b2be465c9d6ddbfbe520d58
+    - b3ff7babceb21522cbdc8f2d11b00fe7c83a820250629f79831b42c4802613aa116a0df58038c76d9948c452c27cd47eca7a0172f06800df571c90f8671c0b6c
+    - ecbbb9ce5895cc1caed2ddef39c70b4768d78ea0a929ea932d4149f923f92650973cdaefc2aacc9063f2ccf4ec965b57a9698a286f9a6561e39ce2e579ae4522
+    - 7b39ef786d0af34f207c36c078fda5410848a5eceb84509b145184be1dbb994aeb3ffa70cb3de363a8460d59c140aafbdee8f74312cf2971a80cc5d485f1b829
+    - fd38afe108c8e43492cd8720f1dfea7110e4e8dbd4fc13ed986f45663107ec633e4e01368102516fa20a7e2a241250ce1bea50cffb8ddb71f08374a7ced71d72
+    - 3020625845d7e6c969f09bceed869c4a371e0f7b25d71b183de9d9fc5eb7150fdccb0257cc29fa296577ccd9d18e7a4bda15ff9d197d7d9f435027325fff2b03
+pkgname:
+  - name: gnome-shell
+    groups:
+      - gnome
+    depends:
+      - accountsservice
+      - at-spi2-core
+      - bash
+      - cairo
+      - dconf
+      - gcr-4
+      - gdk-pixbuf2
+      - gjs
+      - glib2
+      - glibc
+      - gnome-autoar
+      - gnome-desktop-4
+      - gnome-session
+      - gnome-settings-daemon
+      - graphene
+      - gsettings-desktop-schemas
+      - gtk4
+      - hicolor-icon-theme
+      - ibus
+      - json-glib
+      - libadwaita
+      - libcanberra-pulse
+      - libgcc
+      - libgdm
+      - libglvnd
+      - libgweather-4
+      - libibus
+      - libical
+      - libnm
+      - libnma-gtk4
+      - libpipewire
+      - libpulse
+      - libsecret
+      - libsoup3
+      - libx11
+      - libxext
+      - libxfixes
+      - mutter
+      - pango
+      - polkit
+      - unzip
+      - upower
+      - webkitgtk-6.0
+      - libmutter-51.so
+      - libelogind
+    optdepends:
+      - 'evolution-data-server: Evolution calendar integration'
+      - 'gnome-bluetooth-3.0: Bluetooth support'
+      - 'gnome-control-center: System settings'
+      - 'gnome-disk-utility: Mount with keyfiles'
+      - 'gnome-extensions-app: Manage gnome-shell extensions'
+      - 'gst-plugin-pipewire: Screen recording'
+      - 'gst-plugins-good: Screen recording'
+      - 'power-profiles-daemon: Power profile switching'
+      - 'python-gobject: gnome-shell-test-tool performance tester'
+      - 'python-simplejson: gnome-shell-test-tool performance tester'
+      - 'switcheroo-control: Multi-GPU support'
+  - name: gnome-shell-docs
+    pkgdesc: Next generation desktop shell (API documentation)
+    depends: []
+# generated with artixpkg (Atelier local metadata)

@@ -1,0 +1,83 @@
+# Maintained by Atelier Workstation.
+# Build libtrellis and its database from the database gitlink pinned by the
+# exact Project Trellis source commit. This prevents old independent DB packages
+# from being mixed with a newer pytrellis library (for example missing row_bias).
+pkgbase=prjtrellis
+pkgname=('prjtrellis-db' 'prjtrellis')
+pkgver=1.4.r1303.g8e1feb3a
+pkgrel=1
+pkgdesc='Matched Project Trellis tools and ECP5 database for Atelier'
+arch=('x86_64')
+url='https://github.com/YosysHQ/prjtrellis'
+license=('custom:ISC' 'custom:CC0')
+makedepends=('git' 'cmake' 'boost' 'python')
+# Full source commit matching pkgver 1.4.r1303.g8e1feb3a; its database gitlink
+# is 68acbbb9dbb4980d414cac06cd20c6d2cfbb50ee.
+_prjtrellis_commit='8e1feb3a8f8740962c409f85dc2e90bc2b178306'
+_prjtrellis_db_commit='68acbbb9dbb4980d414cac06cd20c6d2cfbb50ee'
+source=(
+    "prjtrellis::git+https://github.com/YosysHQ/prjtrellis.git#commit=${_prjtrellis_commit}"
+)
+sha256sums=('SKIP')
+
+pkgver() {
+    cd "$srcdir/prjtrellis"
+    printf '1.4.r%s.g%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short=8 HEAD)"
+}
+
+prepare() {
+    cd "$srcdir/prjtrellis"
+    git submodule update --init --recursive
+    [[ "$(git rev-parse HEAD)" == "$_prjtrellis_commit" ]] || {
+        echo 'Project Trellis source did not check out the pinned commit.' >&2
+        return 1
+    }
+    [[ -s database/devices.json ]] || {
+        echo 'Project Trellis database submodule was not populated.' >&2
+        return 1
+    }
+    [[ "$(git -C database rev-parse HEAD)" == "$_prjtrellis_db_commit" ]] || {
+        echo 'Project Trellis database commit does not match the pinned gitlink.' >&2
+        return 1
+    }
+    grep -q '"row_bias"' database/devices.json || {
+        echo 'The database gitlink pinned by Project Trellis does not contain row_bias; refusing an incompatible ECP5 build.' >&2
+        return 1
+    }
+    printf 'Matched Project Trellis source: %s\n' "$(git rev-parse HEAD)"
+    printf 'Matched Project Trellis database: %s\n' "$(git -C database rev-parse HEAD)"
+}
+
+build() {
+    # Upstream explicitly documents an in-source libtrellis build for use with
+    # nextpnr; keep this layout instead of using a separate build directory.
+    cd "$srcdir/prjtrellis/libtrellis"
+    cmake . \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_INSTALL_LIBDIR=lib
+    cmake --build . --parallel "${MAKEFLAGS_JOBS:-$(nproc)}"
+}
+
+package_prjtrellis-db() {
+    pkgdesc='Project Trellis database pinned by the matching libtrellis commit'
+    conflicts=('prjtrellis-db-git' 'prjtrellis-db-nightly')
+
+    install -d "$pkgdir/usr/share/trellis/database"
+    cp -a "$srcdir/prjtrellis/database/." "$pkgdir/usr/share/trellis/database/"
+    rm -rf "$pkgdir/usr/share/trellis/database/.git"
+    install -Dm644 "$srcdir/prjtrellis/database/COPYING" \
+        "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}
+
+package_prjtrellis() {
+    pkgdesc='Project Trellis libtrellis, pytrellis and utilities matched to the ECP5 database'
+    depends=('boost-libs' 'python' "prjtrellis-db=${pkgver}-${pkgrel}")
+    conflicts=('prjtrellis-git' 'prjtrellis-nightly')
+
+    cd "$srcdir/prjtrellis/libtrellis"
+    DESTDIR="$pkgdir" cmake --install .
+    rm -rf "$pkgdir/usr/share/trellis/database"
+    install -Dm644 "$srcdir/prjtrellis/COPYING" \
+        "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}

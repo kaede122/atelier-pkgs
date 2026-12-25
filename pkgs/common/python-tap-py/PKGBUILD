@@ -1,0 +1,41 @@
+# Maintainer: Atelier Workstation <atelier@localhost>
+# Not present in AUR; packaged from the PyPI sdist for LAVA server dependency
+# closure (tap.py 3.2.1).
+pkgname=python-tap-py
+_name=tap_py
+pkgver=3.2.1
+pkgrel=1
+pkgdesc="Test Anything Protocol (TAP) tools for Python"
+arch=('any')
+url="https://github.com/python-tap/tappy"
+license=('BSD-2-Clause')
+depends=('python')
+optdepends=(
+  'python-more-itertools: TAP version 13 support'
+  'python-yaml: TAP version 13 support'
+)
+makedepends=(
+  'python-build'
+  'python-hatchling'
+  'python-installer'
+  'python-wheel'
+)
+options=('!strip')
+source=("${_name}-${pkgver}.tar.gz::https://files.pythonhosted.org/packages/37/d0/28b0c6c7fe464f70664f123e9f64f36acaf92767af98c1a82df6e2b49f41/tap_py-${pkgver}.tar.gz")
+sha256sums=('d03c9e6af0a56fad994f1c69f14041e676811d73eeeef20bf4077c43d621d608')
+
+build() {
+  cd "$srcdir/${_name}-${pkgver}"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "$srcdir/${_name}-${pkgver}"
+  PYTHONPATH="$PWD" python -c "import tap"
+}
+
+package() {
+  cd "$srcdir/${_name}-${pkgver}"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

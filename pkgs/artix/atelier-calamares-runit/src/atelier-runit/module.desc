@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Atelier contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+---
+type:       "job"
+name:       "atelier-runit"
+interface:  "python"
+script:     "main.py"

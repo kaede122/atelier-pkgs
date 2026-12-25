@@ -1,0 +1,24 @@
+pkgbase = atelier-config-zsh
+	pkgdesc = Atelier template: Zsh, Oh My Zsh, Powerlevel10k, and Aiko theme (Nuroneko)
+	pkgver = 1.1.1
+	pkgrel = 7
+	url = https://github.com/AikoAii/nuroneko
+	arch = any
+	license = MIT
+	license = BSD
+	depends = zsh
+	optdepends = fastfetch: terminal welcome profiles in .zshrc
+	optdepends = neofetch: neo/neofetch crest commands for Kitty/Ghostty in .zshrc
+	optdepends = yazi: y wrapper function in .zshrc
+	optdepends = git: git aliases in .zshrc
+	optdepends = wget: wget wrapper function with XDG HSTS file
+	source = oh-my-zsh.tar.zst
+	source = .zshrc
+	source = .p10k.zsh
+	source = LICENSE
+	sha256sums = 20b69887b260173b1603ddd8c9e1161233cff4fc1c92b3fec30ef8ad13aec6e7
+	sha256sums = 157768b0b27db6a285eb67ed92009fc69f9c817b5dc773a50ce7d6a79f33438e
+	sha256sums = 5b4ac2cf4b85ea97c3c9c6e9926953f14ddd481800598f0ba6c824c291e8351f
+	sha256sums = ae648d90289d4a6c4858e3baa9961f498c690898ea99d31eb13a62c6aba8033d
+
+pkgname = atelier-config-zsh

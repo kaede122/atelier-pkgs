@@ -1,0 +1,8 @@
+pkgbase = atelier-wallpaper-packs
+	pkgdesc = Atelier wallpaper collection (template for ~/Pictures/atelier-wallpaper-packs)
+	pkgver = 20260919
+	pkgrel = 2
+	arch = any
+	license = GPL3
+
+pkgname = atelier-wallpaper-packs

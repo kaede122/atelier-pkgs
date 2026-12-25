@@ -1,0 +1,20 @@
+pkgbase = atelier-config-runit-shell
+	pkgdesc = Atelier Runit service-control wrappers for Bash, Zsh, and Fish
+	pkgver = 1.0.0
+	pkgrel = 1
+	url = https://github.com/AikoAii/nuroneko
+	arch = any
+	license = MIT
+	depends = runit
+	optdepends = bash: load runit.sh from the Atelier shell.d hook
+	optdepends = fish: load runit.fish from the Atelier fish.d hook
+	optdepends = sudo: privilege escalation used by systemctl and journalctl wrappers
+	optdepends = zsh: load runit.sh from the Atelier shell.d hook
+	source = runit.sh
+	source = runit.fish
+	source = LICENSE
+	sha256sums = d4f55490ead5b3d5a8a687fc5fbf748896797d82b57a597aa96f6327f90f9b18
+	sha256sums = f50bb271a822a66ffc59cc8dc769900a95282110ec6a7f741a0e06462fec913f
+	sha256sums = ae648d90289d4a6c4858e3baa9961f498c690898ea99d31eb13a62c6aba8033d
+
+pkgname = atelier-config-runit-shell

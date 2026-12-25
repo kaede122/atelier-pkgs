@@ -1,0 +1,20 @@
+pkgbase = python-kibom
+	pkgdesc = Bill of Materials generation tool for KiCad EDA
+	pkgver = 1.9.1
+	pkgrel = 1
+	url = https://pypi.org/project/kibom
+	arch = any
+	license = MIT
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-wheel
+	makedepends = python-setuptools
+	depends = python
+	depends = python-xlsxwriter
+	provides = kibom
+	conflicts = kibom
+	options = !strip
+	source = kibom-1.9.1.tar.gz::https://files.pythonhosted.org/packages/4f/ca/0552e3674b03878db34b2c5392b8b471116495bf0b15378beac57888e205/kibom-1.9.1.tar.gz
+	sha256sums = 48c44b30223913121a562ddebf07d5d915dd08de2cdf33126211f58511d2fc05
+
+pkgname = python-kibom

@@ -1,0 +1,44 @@
+#!/bin/sh
+
+# Start MPD and mpd-mpris for the current desktop session.
+# Intended to be launched from Hyprland's exec-once; exits quietly if MPD
+# is not installed. User configs are bootstrapped from the package templates
+# so that the first login works without a separate apply step.
+
+set -eu
+
+[ -n "${HOME:-}" ] || exit 1
+command -v mpd >/dev/null 2>&1 || exit 0
+
+share=/usr/share/atelier/configs/mpd
+
+bootstrap() {
+    src=$1
+    dst=$2
+
+    [ -f "$dst" ] && return 0
+    [ -f "$src" ] || return 0
+
+    mkdir -p "$(dirname "$dst")"
+    sed "s|@HOME@|$HOME|g" "$src" > "$dst"
+}
+
+bootstrap "$share/.config/mpd/mpd.conf" "$HOME/.config/mpd/mpd.conf"
+bootstrap "$share/.config/ncmpcpp/config" "$HOME/.config/ncmpcpp/config"
+
+mkdir -p "$HOME/.local/share/mpd/playlists"
+
+if ! mpc status >/dev/null 2>&1; then
+    mpd "$HOME/.config/mpd/mpd.conf" || exit 1
+fi
+
+i=0
+while ! mpc status >/dev/null 2>&1; do
+    i=$((i + 1))
+    [ "$i" -ge 50 ] && exit 1
+    sleep 0.2
+done
+
+if command -v mpd-mpris >/dev/null 2>&1; then
+    exec mpd-mpris -no-instance
+fi

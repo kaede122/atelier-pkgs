@@ -1,0 +1,71 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "kitty-direct",
+    "source": "~/.config/fastfetch/welcome.png",
+    "width": 22,
+    "height": 10,
+    "padding": {
+      "top": 0,
+      "left": 0,
+      "right": 2
+    }
+  },
+  "display": {
+    "separator": " : ",
+    "color": {
+      "keys": "#C5B3E6",
+      "title": "#E8C6D4",
+      "output": "#F0EEE8",
+      "separator": "#8D7BA8"
+    },
+    "key": {
+      "width": 11,
+      "type": "both"
+    }
+  },
+  "modules": [
+    "title",
+    "separator",
+    {
+      "type": "os",
+      "key": "System",
+      "keyColor": "#A7C69A",
+      "format": "{name} {arch}"
+    },
+    {
+      "type": "kernel",
+      "keyColor": "#C5B3E6"
+    },
+    {
+      "type": "shell",
+      "keyColor": "#E8C6D4"
+    },
+    {
+      "type": "uptime",
+      "keyColor": "#A7C69A"
+    },
+    {
+      "type": "de",
+      "key": "Desktop",
+      "keyColor": "#C5B3E6"
+    },
+    {
+      "type": "memory",
+      "keyColor": "#E8C6D4"
+    },
+    {
+      "type": "disk",
+      "key": "Storage (/)",
+      "keyColor": "#A7C69A",
+      "folders": [
+        "/"
+      ]
+    },
+    {
+      "type": "colors",
+      "symbol": "circle",
+      "paddingLeft": 2
+    }
+  ]
+}

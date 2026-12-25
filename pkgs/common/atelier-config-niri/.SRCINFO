@@ -1,0 +1,16 @@
+pkgbase = atelier-config-niri
+	pkgdesc = Atelier template: standalone Niri compositor configuration
+	pkgver = 1.0.0
+	pkgrel = 4
+	url = https://github.com/YaLTeR/niri
+	arch = any
+	license = custom
+	depends = niri
+	source = niri-config.kdl
+	source = waybar.kdl
+	source = noctalia.kdl
+	sha256sums = ef0ab140cd255c427545af9a940e1b83f91ea62a694c05fdb1c8006efbf54f82
+	sha256sums = 3264dc8581e0336624f007b96616d844966c4ab0b380cd841cf486cecfabfdab
+	sha256sums = ab7dba866e95e24097226af33d87e6bc247641309f48612063c2d7f00ce2a7f9
+
+pkgname = atelier-config-niri

@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+
+set -Eeuo pipefail
+
+STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+PICTURES_DIR="${XDG_PICTURES_DIR:-$HOME/Pictures}"
+WALL_DIR="$PICTURES_DIR/atelier-wallpaper-packs"
+CURRENT="$WALL_DIR/.current"
+ROFI_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/rofi"
+ROFI_WALL="$ROFI_CACHE/wallpaper.png"
+LOG_DIR="$STATE_HOME/nuroneko"
+LOG_FILE="$LOG_DIR/awww-daemon.log"
+
+TRANSITION_DURATION="${NURONEKO_WALLPAPER_TRANSITION_DURATION:-0.75}"
+TRANSITION_FPS="${NURONEKO_WALLPAPER_TRANSITION_FPS:-120}"
+ROFI_SIZE=500
+
+log() {
+    printf '[wallpaper-set] %s\n' "$*" >&2
+}
+
+IMG="${1:-}"
+if [[ -z "$IMG" || ! -f "$IMG" ]]; then
+    log "Usage: wallpaper-set /path/to/image"
+    exit 2
+fi
+
+IMG="$(realpath -e -- "$IMG")"
+
+for bin in awww awww-daemon hyprctl jq shuf readlink realpath; do
+    if ! command -v "$bin" >/dev/null 2>&1; then
+        log "Required command not found: $bin"
+        exit 127
+    fi
+done
+
+mkdir -p -- "$WALL_DIR" "$ROFI_CACHE" "$LOG_DIR"
+
+# Allow manual invocation before wallpaper-init has started the daemon.
+if ! awww query >/dev/null 2>&1; then
+    awww-daemon --format argb >>"$LOG_FILE" 2>&1 </dev/null &
+    ready=false
+    for _ in {1..100}; do
+        if awww query >/dev/null 2>&1; then
+            ready=true
+            break
+        fi
+        sleep 0.1
+    done
+    if [[ "$ready" != true ]]; then
+        log "Awww daemon did not become ready. Check: $LOG_FILE"
+        exit 1
+    fi
+fi
+
+read -r WIDTH HEIGHT < <(
+    hyprctl monitors -j | jq -er '.[0] | "\(.width) \(.height)"'
+) || {
+    log "Could not read monitor dimensions from Hyprland"
+    exit 1
+}
+
+if [[ ! "$WIDTH" =~ ^[0-9]+$ || ! "$HEIGHT" =~ ^[0-9]+$ ]] || (( WIDTH < 1 || HEIGHT < 1 )); then
+    log "Invalid monitor dimensions: ${WIDTH:-?}x${HEIGHT:-?}"
+    exit 1
+fi
+
+TRANSITION="$(shuf -e grow outer wipe -n1)"
+case "$TRANSITION" in
+    grow|outer)
+        X="$(shuf -i "0-$WIDTH" -n1)"
+        Y="$(shuf -i "0-$HEIGHT" -n1)"
+        awww img "$IMG" \
+            --transition-type "$TRANSITION" \
+            --transition-pos "$X,$Y" \
+            --transition-duration "$TRANSITION_DURATION" \
+            --transition-fps "$TRANSITION_FPS"
+        ;;
+    wipe)
+        ANGLE="$(shuf -e 45 135 225 315 -n1)"
+        awww img "$IMG" \
+            --transition-type wipe \
+            --transition-angle "$ANGLE" \
+            --transition-duration "$TRANSITION_DURATION" \
+            --transition-fps "$TRANSITION_FPS"
+        ;;
+esac
+
+ln -sfn -- "$IMG" "$CURRENT"
+
+# Generate the Rofi preview when ImageMagick is installed. The wallpaper
+# itself is already set; preview generation must not undo that success.
+if command -v magick >/dev/null 2>&1; then
+    magick "$IMG" \
+        -resize "${ROFI_SIZE}x${ROFI_SIZE}^" \
+        -gravity center \
+        -extent "${ROFI_SIZE}x${ROFI_SIZE}" \
+        "$ROFI_WALL" || log "Could not generate Rofi wallpaper preview"
+fi
+
+log "Wallpaper set: $IMG"

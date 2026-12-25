@@ -1,0 +1,64 @@
+config_version = 15
+
+[audio]
+enable_overdrive = true
+
+[backdrop]
+blur_intensity = 0.14999999664723873
+enabled = true
+tint_intensity = 0.0
+
+[bar.default]
+background_opacity = 0.25999999418854713
+capsule = true
+capsule_fill = "on_surface"
+capsule_opacity = 0.56999998725950718
+capsule_padding = 7.0
+center = [ "media" ]
+color = "on_primary"
+end = [ "tray", "notifications", "clipboard", "network", "bluetooth", "volume", "brightness", "battery", "clock" ]
+icon_color = "on_primary"
+margin_ends = 0
+position = "bottom"
+radius = 0
+radius_bottom_left = 0
+radius_bottom_right = 0
+radius_top_left = 0
+radius_top_right = 0
+scale = 1.2000000104308128
+start = [ "launcher", "control-center", "wallpaper", "workspaces" ]
+thickness = 36
+
+[lockscreen_widgets]
+enabled = false
+schema_version = 2
+
+[shell]
+    [shell.launcher]
+    layout = "simple"
+
+    [shell.panel]
+    clipboard_placement = "attached"
+    launcher_placement = "attached"
+    open_near_click_clipboard = true
+    open_near_click_control_center = true
+    open_near_click_launcher = true
+    open_near_click_wallpaper = true
+    polkit_placement = "attached"
+    transparency_mode = "glass"
+
+[theme]
+community_palette = "Oxocarbon"
+mode = "auto"
+shell_mode = "auto"
+source = "wallpaper"
+wallpaper_scheme = "m3-rainbow"
+
+    [theme.templates]
+    builtin_ids = []
+
+[wallpaper]
+directory = "~/Pictures/atelier-wallpaper-packs/Anime"
+
+[widget.session]
+enabled = false

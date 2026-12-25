@@ -1,0 +1,15 @@
+pkgbase = atelier-config-swaync
+	pkgdesc = Atelier template: SwayNC notification center configuration (Nuroneko)
+	pkgver = 1.1.1
+	pkgrel = 2
+	url = https://github.com/AikoAii/nuroneko
+	arch = any
+	license = MIT
+	source = config.json
+	source = style.css
+	source = LICENSE
+	sha256sums = 3f225e17005d0bfbd136c483a264bb84beacb93a6e098ac837a1d1a476b613d2
+	sha256sums = 58b046a3e1e4bf2138e1026d70c92ac5e8b85517c5be395c34d687456b8c7a51
+	sha256sums = ae648d90289d4a6c4858e3baa9961f498c690898ea99d31eb13a62c6aba8033d
+
+pkgname = atelier-config-swaync

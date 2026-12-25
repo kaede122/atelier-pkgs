@@ -1,0 +1,51 @@
+# Maintainer: Atelier Workstation <atelier@localhost>
+# Based on AUR python-drf-extensions 0.8.0-1 (Ben Copeland), adapted for
+# Atelier: local source archive and SPDX license. Not listed in Arch
+# repositories.
+pkgname=python-drf-extensions
+_name=drf_extensions
+pkgver=0.8.0
+pkgrel=2
+pkgdesc="Extensions for Django REST Framework"
+arch=('any')
+url="https://github.com/chibisov/drf-extensions"
+license=('MIT')
+depends=(
+  'python'
+  'python-django'
+  'python-django-rest-framework'
+  'python-packaging'
+)
+makedepends=(
+  'python-build'
+  'python-installer'
+  'python-setuptools'
+  'python-wheel'
+)
+options=('!strip')
+source=("${_name}-${pkgver}.tar.gz::https://files.pythonhosted.org/packages/77/5a/57e3cc6f2bb4e1e84ad85eed0a12ddf22d5217b6b87c39e611d10e677a63/drf_extensions-${pkgver}.tar.gz")
+sha256sums=('c3f27bca74a2def53e8454a5c7b327595195df51e121743120b2f51ef5a52aaa')
+
+build() {
+  cd "$srcdir/${_name}-${pkgver}"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "$srcdir/${_name}-${pkgver}"
+  PYTHONPATH="$PWD" python - <<'PY'
+import django
+from django.conf import settings
+settings.configure(INSTALLED_APPS=["rest_framework", "rest_framework_extensions"])
+django.setup()
+import rest_framework_extensions.mixins
+import rest_framework_extensions.routers
+import rest_framework_extensions.cache.decorators
+PY
+}
+
+package() {
+  cd "$srcdir/${_name}-${pkgver}"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

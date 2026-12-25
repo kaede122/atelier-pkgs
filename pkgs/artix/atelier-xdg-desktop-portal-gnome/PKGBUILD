@@ -1,0 +1,90 @@
+# Maintainer: Fabian Bornschein <fabiscafe@archlinux.org>
+# Maintainer: Jan Alexander Steffens (heftig) <heftig@archlinux.org>
+
+pkgname=atelier-xdg-desktop-portal-gnome
+_pkgname=xdg-desktop-portal-gnome
+pkgver=51.0
+pkgrel=3
+pkgdesc="Backend implementation for xdg-desktop-portal for the GNOME desktop environment"
+url="https://gitlab.gnome.org/GNOME/xdg-desktop-portal-gnome"
+arch=(x86_64)
+license=(LGPL-2.1-or-later)
+depends=(
+  cairo
+  dconf
+  fontconfig
+  gdk-pixbuf2
+  glib2
+  glibc
+  gnome-desktop-4
+  graphene
+  gtk4
+  libadwaita
+  libgcc
+  libx11
+  wayland
+  xdg-desktop-portal
+  xdg-desktop-portal-gtk
+)
+makedepends=(
+  git
+  glib2-devel
+  meson
+)
+optdepends=('papers: Print previews')
+provides=("xdg-desktop-portal-gnome=$pkgver" xdg-desktop-portal-impl)
+conflicts=(xdg-desktop-portal-gnome)
+replaces=(xdg-desktop-portal-gnome)
+source=(
+  "git+https://gitlab.gnome.org/GNOME/xdg-desktop-portal-gnome.git?signed#tag=${pkgver/[a-z]/.&}"
+  "git+https://gitlab.gnome.org/GNOME/libgxdp.git#commit=df896e3412b749947bc6f62a91a1aac8e6b6d19b"
+  '0001-disable-nautilus-file-chooser.patch'
+)
+b2sums=('e741415df2143c413def3e1f4e4821258ed541d84537f8cd2d462a3003580f8d3a80b617bcc441ea77371254a132fbbbae0ae97e1777cf8de0c2a770327c640d'
+        'f5bd238c316a55784f97b1b7c8b498d3dfa727375cf8a1bf61f4771e306232b36752df8f61edb8d8c5da7c5e1a7acd8c0e85a53725af56e9b18b8dd1a6f284e0'
+        '5981d8a26f0c0e19fa8f26bf1e6b9391849bf17f41ae45608e5d4679f07950f992183487f5a01172ce94838de8d237ae76ba5a620b7e9a43e43b4a593ed695c1')
+validpgpkeys=(
+  8307C0A224BABDA1BABD0EB9A6EEEC9E0136164A # Jonas Ådahl <jadahl@gmail.com>
+  9038F70CA72FAC9D10C6327B89AFE307C861D158 # Georges Basile Stavracas Neto (Primary Key) <georges.stavracas@gmail.com>
+)
+
+prepare() {
+  cd $_pkgname
+  patch -Np1 -i "$srcdir"/0001-disable-nautilus-file-chooser.patch
+}
+
+build() {
+  # Inject libgxdp
+  export MESON_PACKAGE_CACHE_DIR="$srcdir"
+
+  artix-meson $_pkgname build -Dsystemduserunitdir=/usr/lib/systemd
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+
+  # Regression test: FileChooser is intentionally handled by
+  # xdg-desktop-portal-gtk, so the GNOME backend must not advertise or link
+  # the Nautilus-backed implementation.
+  if grep -q 'org\.freedesktop\.impl\.portal\.FileChooser' build/data/gnome.portal; then
+    echo 'ERROR: gnome.portal still advertises FileChooser' >&2
+    return 1
+  fi
+  if ! grep -q 'org\.freedesktop\.impl\.portal\.ScreenCast' build/data/gnome.portal; then
+    echo 'ERROR: gnome.portal is missing unrelated interfaces' >&2
+    return 1
+  fi
+  if grep -a -q 'org\.gnome\.Nautilus' build/src/xdg-desktop-portal-gnome; then
+    echo 'ERROR: portal daemon still references org.gnome.Nautilus' >&2
+    return 1
+  fi
+}
+
+package() {
+  meson install -C build --no-rebuild --destdir "$pkgdir"
+
+  rm -r $pkgdir/usr/lib/systemd
+}
+
+# vim:set sw=2 sts=-1 et:

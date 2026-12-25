@@ -1,0 +1,105 @@
+pkgname=atelier-config-fish
+pkgver=1.1.1
+pkgrel=5
+pkgdesc='Atelier template: Fish shell configuration (Nuroneko)'
+arch=('any')
+url='https://github.com/AikoAii/nuroneko'
+license=('MIT')
+depends=('fish')
+optdepends=(
+  'fisher: installs plugins listed in fish_plugins'
+  'fzf: fuzzy finder used by fzf.fish and keybinds.fish'
+  'fd: file and directory search used by aliases and keybinds'
+  'eza: ls aliases'
+  'bat: b alias'
+  'zoxide: z alias'
+  'mise: project tool activation'
+  'pokemon-colorscripts: interactive prompt greeting'
+  'yazi: yazi wrapper function'
+  'tldr: tldr alias'
+  'btop: top alias'
+  'procs: ps and psg aliases'
+  'dust: du and dua aliases'
+  'curlie: curl alias'
+  'gping: pi alias'
+  'ripdrag: drag alias'
+  'fastfetch: fast alias and terminal profile routing in config.fish'
+  'neofetch: neo/neofetch crest commands for Kitty/Ghostty in config.fish'
+  'nvim: n and editor keybind alias'
+  'micro: m alias'
+  'kitty: ssh kitten alias'
+)
+source=(
+  'alias.fish'
+  'env.fish'
+  'fzf.fish'
+  'keybinds.fish'
+  'mise.fish'
+  'nvm-conf.fish'
+  'pokemon.fish'
+  'config.fish'
+  'fish_plugins'
+  'avenv.fish'
+  'extract.fish'
+  'fzf_configure_bindings.fish'
+  'in.fish'
+  'mkcd.fish'
+  'mkfile.fish'
+  'note.fish'
+  'nping.fish'
+  'nvm-func.fish'
+  'timer.fish'
+  'up.fish'
+  'wget.fish'
+  'yazi.fish'
+  'LICENSE'
+)
+sha256sums=('90acf6f26fc86206f924f8d136b083ed2236d74dbd60451b935704f80e7eec96'
+            '48ec8ba5230d4b568edd6244c2c7304d29443482445de0a4d7e366a26823d685'
+            'ceb90e69afd0ca75b7c5be509aa559d690ecb729d4fef085c7fd596efae349ce'
+            '754f2534169df9db744cc9eb6feb8b11d836f69bf05caf1cd1c931f60421f745'
+            '75a9ed29bd7638a0867ff5ae12686b2f59a0020cf587617bdbd4fb1169e5990f'
+            'b1a845db0e651e04ee55da6d8a899d0595895f46e02735ae553ef1bf464b63b3'
+            'd3f9fd2d3428b538a848511834d9192cefbd698b44ce0dffcee01175eb4472e8'
+            '9f8da07bf1c9838454b21d852fb4eac843e41cbd430b23b682e89382d104a6d4'
+            '669e66ed925a62ff646778c0f354f97a81f3878da6982a8211bd1b3ae27b84a4'
+            '35701c256ede6007e423c0e8295a1f13ad31a97bc68b8ddfefcb68ceebddb5cd'
+            '2ef958b579e938fe8e543e870f361b8be7cfd3b278ef1ef395d2c8e140be0a05'
+            '6fb5e3de9e622ba53da318e0a36151043250a7d0abe1085fd53709bbea08e3a5'
+            'b03e6b125f2e397f07e30787178ab777be7c0e03d73dbdca60eb6d57c5ed9b43'
+            '05e0df73ae7d42db13d43f3fbfb054b927f0c7f987bece6821df9488dc1044bc'
+            '47aa4e64f458b3bbb112d21a0ceba1da388c04de20b47be330cac3f09483cfc9'
+            'b1934979255d9d0fa44d6c729ef5374537f3f0f77b5cbbeff7c490480bd72759'
+            'd671baa774641b8ec366ec221009e142f03c681c6d9e5f8f4f05972990b946d7'
+            '75b5b7e36083f6649fcad578798fcc6d23c189e86f19aca9bee2296e26415853'
+            'cc5d4cc5b5402bb953e02e2d63e58dc698f890c00190d05f888760cb9dc1877c'
+            'ea4566d7433680a3da61c9dd05bd151b323ce5e290f5115b01b30e2ae1cf7e87'
+            '5df0c1ba2418e98f63b4d2bde2491c1905facf319660cbaee2865a00d6bf0101'
+            '3df9241c439df25829c4d85a2fac72b75400824aeccd4db0a8f996acf07704f1'
+            'ae648d90289d4a6c4858e3baa9961f498c690898ea99d31eb13a62c6aba8033d')
+
+package() {
+    install -Dm644 "$srcdir/alias.fish" "$pkgdir/usr/share/atelier/configs/fish/.config/fish/conf.d/alias.fish"
+    install -Dm644 "$srcdir/env.fish" "$pkgdir/usr/share/atelier/configs/fish/.config/fish/conf.d/env.fish"
+    install -Dm644 "$srcdir/fzf.fish" "$pkgdir/usr/share/atelier/configs/fish/.config/fish/conf.d/fzf.fish"
+    install -Dm644 "$srcdir/keybinds.fish" "$pkgdir/usr/share/atelier/configs/fish/.config/fish/conf.d/keybinds.fish"
+    install -Dm644 "$srcdir/mise.fish" "$pkgdir/usr/share/atelier/configs/fish/.config/fish/conf.d/mise.fish"
+    install -Dm644 "$srcdir/nvm-conf.fish" "$pkgdir/usr/share/atelier/configs/fish/.config/fish/conf.d/nvm.fish"
+    install -Dm644 "$srcdir/pokemon.fish" "$pkgdir/usr/share/atelier/configs/fish/.config/fish/conf.d/pokemon.fish"
+    install -Dm644 "$srcdir/config.fish" "$pkgdir/usr/share/atelier/configs/fish/.config/fish/config.fish"
+    install -Dm644 "$srcdir/fish_plugins" "$pkgdir/usr/share/atelier/configs/fish/.config/fish/fish_plugins"
+    install -Dm644 "$srcdir/avenv.fish" "$pkgdir/usr/share/atelier/configs/fish/.config/fish/functions/avenv.fish"
+    install -Dm644 "$srcdir/extract.fish" "$pkgdir/usr/share/atelier/configs/fish/.config/fish/functions/extract.fish"
+    install -Dm644 "$srcdir/fzf_configure_bindings.fish" "$pkgdir/usr/share/atelier/configs/fish/.config/fish/functions/fzf_configure_bindings.fish"
+    install -Dm644 "$srcdir/in.fish" "$pkgdir/usr/share/atelier/configs/fish/.config/fish/functions/in.fish"
+    install -Dm644 "$srcdir/mkcd.fish" "$pkgdir/usr/share/atelier/configs/fish/.config/fish/functions/mkcd.fish"
+    install -Dm644 "$srcdir/mkfile.fish" "$pkgdir/usr/share/atelier/configs/fish/.config/fish/functions/mkfile.fish"
+    install -Dm644 "$srcdir/note.fish" "$pkgdir/usr/share/atelier/configs/fish/.config/fish/functions/note.fish"
+    install -Dm644 "$srcdir/nping.fish" "$pkgdir/usr/share/atelier/configs/fish/.config/fish/functions/nping.fish"
+    install -Dm644 "$srcdir/nvm-func.fish" "$pkgdir/usr/share/atelier/configs/fish/.config/fish/functions/nvm.fish"
+    install -Dm644 "$srcdir/timer.fish" "$pkgdir/usr/share/atelier/configs/fish/.config/fish/functions/timer.fish"
+    install -Dm644 "$srcdir/up.fish" "$pkgdir/usr/share/atelier/configs/fish/.config/fish/functions/up.fish"
+    install -Dm644 "$srcdir/wget.fish" "$pkgdir/usr/share/atelier/configs/fish/.config/fish/functions/wget.fish"
+    install -Dm644 "$srcdir/yazi.fish" "$pkgdir/usr/share/atelier/configs/fish/.config/fish/functions/yazi.fish"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/atelier-config-fish/LICENSE"
+}

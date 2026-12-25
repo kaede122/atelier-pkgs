@@ -1,0 +1,3 @@
+// Atelier shell profile: Waybar.
+// Autostart Waybar without any Noctalia integration.
+spawn-at-startup "waybar"

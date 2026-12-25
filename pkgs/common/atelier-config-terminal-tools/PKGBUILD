@@ -1,0 +1,81 @@
+pkgname=atelier-config-terminal-tools
+pkgver=1.1.1
+pkgrel=2
+pkgdesc='Atelier template: btop, cava, yazi, and Neovim configurations (Nuroneko)'
+arch=('any')
+url='https://github.com/AikoAii/nuroneko'
+license=('MIT')
+depends=()
+source=(
+  'btop.conf'
+  'catppuccin_mocha.theme'
+  'config'
+  'config-waybar'
+  'solarized_dark'
+  'tricolor'
+  'keymap.toml'
+  'yazi.toml'
+  '.neoconf.json'
+  'init.lua'
+  'lazy-lock.json'
+  'lazyvim.json'
+  'autocmds.lua'
+  'keymaps.lua'
+  'lazy.lua'
+  'options.lua'
+  'example.lua'
+  'mason.lua'
+  'theme.lua'
+  'whichkey.lua'
+  'stylua.toml'
+  'LICENSE'
+)
+sha256sums=(
+  'b0f40be50ab4895e93ba8bf026b32b35883445dbe079145edbcfcbddb21ae9cc'
+  '4c7469ab9bda282c1ff606aca37c9c0b84cd0cb66d041e4e7e1fed39791f4644'
+  'f22f0f8fb4cb15c6e71c5b0ae563189877b1eb11604fc6b442ef7a63a70ec968'
+  'f08a20341936805b9469be2404106b0fcd8d3775d568c26a8b84c151945868af'
+  'e07846878c0d8693073efa988ccbf9f60ded9b9971df971a374ad954f7ad3314'
+  '92b06d28df0d91174ab85e89d2c2aceb91eebd66bd793ffac9f0bbe97666505c'
+  '41e57bfebbe1d33bb536c77819755894a3675fe075c071f4e9dbf6b33d48d98a'
+  'b8ad5d40424f24dab13c60983472ca4d8c9603184c3228e2ac1cf59cbd84a9cb'
+  '1819a5b64b71521f214b374bdb3b4dd7531a2b91b881c0803e0029811da7f3e4'
+  '3b2d6e9976a515b7c8df08ed7c7f61a5751e9c08a6ff5579d621b87312c9e2c6'
+  'a13d5164e2e89c7009be7b62ae0622466c1031362cd47e7914b4d5347c43a0f0'
+  '96b8a3840ecdfaf770cda17474276bd868a70eec04f7fe61b097b559e28ec4d7'
+  'ccb2b3a99fe03698bdacaf41b98a48126c70fa38eaa1970e14e7309c876a9635'
+  '660a7d9a603a1b20b9ac13384ee21093f648646d8f4d575c52c5e5d9847f6764'
+  '8c9571620e8902adfab6b8aec4fa307fc2089c5b58ea26209eb7214a4d760fd8'
+  'f0fd264f33f4797c9008a2d10af41284fba20e59f8c7245ec2427c2f4156c859'
+  '63cab8b37a319da640b073b6d654b11952776eac8cb55d8a6ac00e5f171366ba'
+  'b495ccedf8af74183e6ec365249f5319d6f3a99164939bbf922bae67f180b8cb'
+  '824e12bdc95554d731e5d28cb3772ded29045545475d20101539f4ff930bbb2b'
+  'e09cf66031b510c9bdef46c709675f73c2a5bf78dea34d5810b77bcdaedb7e3b'
+  '59841fbcee7b707144c6a470e96e96e96062d7a59d2e45bac445984d863e1af2'
+  'ae648d90289d4a6c4858e3baa9961f498c690898ea99d31eb13a62c6aba8033d'
+)
+
+package() {
+    install -Dm644 "$srcdir/btop.conf" "$pkgdir/usr/share/atelier/configs/terminal-tools/.config/btop/btop.conf"
+    install -Dm644 "$srcdir/catppuccin_mocha.theme" "$pkgdir/usr/share/atelier/configs/terminal-tools/.config/btop/themes/catppuccin_mocha.theme"
+    install -Dm644 "$srcdir/config" "$pkgdir/usr/share/atelier/configs/terminal-tools/.config/cava/config"
+    install -Dm644 "$srcdir/config-waybar" "$pkgdir/usr/share/atelier/configs/terminal-tools/.config/cava/config-waybar"
+    install -Dm644 "$srcdir/solarized_dark" "$pkgdir/usr/share/atelier/configs/terminal-tools/.config/cava/themes/solarized_dark"
+    install -Dm644 "$srcdir/tricolor" "$pkgdir/usr/share/atelier/configs/terminal-tools/.config/cava/themes/tricolor"
+    install -Dm644 "$srcdir/keymap.toml" "$pkgdir/usr/share/atelier/configs/terminal-tools/.config/yazi/keymap.toml"
+    install -Dm644 "$srcdir/yazi.toml" "$pkgdir/usr/share/atelier/configs/terminal-tools/.config/yazi/yazi.toml"
+    install -Dm644 "$srcdir/.neoconf.json" "$pkgdir/usr/share/atelier/configs/terminal-tools/.config/nvim/.neoconf.json"
+    install -Dm644 "$srcdir/init.lua" "$pkgdir/usr/share/atelier/configs/terminal-tools/.config/nvim/init.lua"
+    install -Dm644 "$srcdir/lazy-lock.json" "$pkgdir/usr/share/atelier/configs/terminal-tools/.config/nvim/lazy-lock.json"
+    install -Dm644 "$srcdir/lazyvim.json" "$pkgdir/usr/share/atelier/configs/terminal-tools/.config/nvim/lazyvim.json"
+    install -Dm644 "$srcdir/autocmds.lua" "$pkgdir/usr/share/atelier/configs/terminal-tools/.config/nvim/lua/config/autocmds.lua"
+    install -Dm644 "$srcdir/keymaps.lua" "$pkgdir/usr/share/atelier/configs/terminal-tools/.config/nvim/lua/config/keymaps.lua"
+    install -Dm644 "$srcdir/lazy.lua" "$pkgdir/usr/share/atelier/configs/terminal-tools/.config/nvim/lua/config/lazy.lua"
+    install -Dm644 "$srcdir/options.lua" "$pkgdir/usr/share/atelier/configs/terminal-tools/.config/nvim/lua/config/options.lua"
+    install -Dm644 "$srcdir/example.lua" "$pkgdir/usr/share/atelier/configs/terminal-tools/.config/nvim/lua/plugins/example.lua"
+    install -Dm644 "$srcdir/mason.lua" "$pkgdir/usr/share/atelier/configs/terminal-tools/.config/nvim/lua/plugins/mason.lua"
+    install -Dm644 "$srcdir/theme.lua" "$pkgdir/usr/share/atelier/configs/terminal-tools/.config/nvim/lua/plugins/theme.lua"
+    install -Dm644 "$srcdir/whichkey.lua" "$pkgdir/usr/share/atelier/configs/terminal-tools/.config/nvim/lua/plugins/whichkey.lua"
+    install -Dm644 "$srcdir/stylua.toml" "$pkgdir/usr/share/atelier/configs/terminal-tools/.config/nvim/stylua.toml"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/atelier-config-terminal-tools/LICENSE"
+}

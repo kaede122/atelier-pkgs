@@ -1,0 +1,133 @@
+pkgname=atelier-config-scripts
+pkgver=1.1.1
+pkgrel=3
+pkgdesc='Atelier template: Nuroneko user scripts for Waybar, wallpaper, OCR, and screenshots'
+arch=('any')
+url='https://github.com/AikoAii/nuroneko'
+license=('MIT')
+depends=('bash' 'hyprland' 'jq')
+optdepends=(
+  'awww: wallpaper scripts'
+  'blueman: Bluetooth Manager popup'
+  'bluez-utils: Bluetooth status and manager helpers'
+  'brightnessctl: brightness module'
+  'cliphist: clipboard history'
+  'grim: screenshot capture'
+  'imagemagick: screenshot processing and OCR input'
+  'iproute2: ip route in network.sh'
+  'iw: WiFi status'
+  'libnotify: desktop notifications'
+  'nm-connection-editor: network connections popup'
+  'pacman-contrib: package update count (checkupdates)'
+  'playerctl: media controls'
+  'power-profiles-daemon: power profile scripts'
+  'rofi: menus for emoji, wallpaper, and keybinds'
+  'rofimoji: emoji picker'
+  'slurp: region selection'
+  'swaync: DND toggle'
+  'tesseract: OCR text extraction'
+  'wireplumber: volume and microphone modules'
+  'wl-clipboard: clipboard copy'
+  'wlogout: power menu helper'
+)
+source=(
+  'battery.sh'
+  'bluetooth.sh'
+  'bluetooth-popup.sh'
+  'brightness.sh'
+  'capslock.sh'
+  'cavbar.sh'
+  'cliphist.sh'
+  'dnd.sh'
+  'emoji'
+  'keybinds'
+  'media.sh'
+  'mic.sh'
+  'network-traffic.sh'
+  'network.sh'
+  'ocr-copy'
+  'power-profile-balance'
+  'power-profile-performance'
+  'power-profile-powersave'
+  'power-profile-status'
+  'power-profile'
+  'screenshot'
+  'sysinfo.sh'
+  'toggle-floating'
+  'updates.sh'
+  'volume.sh'
+  'wallpaper-init'
+  'wallpaper-random'
+  'wallpaper-select'
+  'wallpaper-set'
+  'wifi-popup.sh'
+  'safe-suspend'
+  'LICENSE'
+)
+sha256sums=('45fae96f55fb3496b2cf552c223a07482fa480bb0e6d1cad4360d6d8f77e8bf7'
+            '36e6945b947abbdda02b7fb666ca72e5d9142c326e7e486245e1629527e035aa'
+            '1a99d2fbd1f0220e415ffd62dafce583bc6544c7453534570ce951751f67c221'
+            '29a0da54bd02a2cebc401042ae32061ddd572f0d440ed98035448f4d9b84ea49'
+            'f37e40668d73705fc4f93c2964361fd20472fd620a0883a308e4e5c26d0f6182'
+            'bc76b6a0a71ed0b818cd84fb1a9ce0bb5c13210810861e7328d3914ce8147e5e'
+            '1312f529e8f025b3756e5f354fc4340a5cc4c5befac2be220197a10092f98f17'
+            'd5d0ed23aaa5bf19e7ab35e233b2c588ca5e84a30972cbf0568d68bd8171e825'
+            'eb55d307bdc677a778be741e67d385fdce93baa8c9f2d4e4385cc316380a902c'
+            '6d9e84c29192ae39d212accd1080561a03ff315e854f4a8d7da0970b2b55636c'
+            '4559ee837df75d7827fe998b4705868a463848bb9122d89d15c1e5a069147bd0'
+            '8594061af81c96c7e602d3940497e05c4b1441cf7f1e5ad88b9ddbe9b51173ff'
+            'c307d18d1864eedfe9ac65f633bb268396b64165915af21707b5a62b948866c8'
+            '07233155ae6742948be170493e81fbab14592fd6b8f22ffd66c0b5822f77fe7f'
+            'ac08740ce2bda4e91867fd6e16b4ae121f43355e8241d2256f7d53566680cc0e'
+            'b66bd41eff177531a3b9fab153a450ab2282b085ab69264f837c0bb9e1e71fc1'
+            '3cb97af88995677ba191e1bd02d2674ba232a6d7f679f15d8d1b36cd68d0d4ae'
+            '7ad7624a532e689a28b57ad6350adda93bee4f06489d27879db0dce761f992e4'
+            '480187c8e9da40169b9de90967ac97b05a095c2893ec90d0a992686e68cd4d3b'
+            '42a93da262735605a8062677f945e0edc1fc7cb0f8ea748b2245a94eea4b2f26'
+            '50fac22d29df151dd62bcb96d71fe45362188cb6a5d9e07e5f1f1d90c61948b8'
+            '9f452e6bb237c6410a354a973d69b8cda8b56e33145972e59b23db2c8003067f'
+            '489484f9b6492c37272d8f04a564ddfcf2ce33f3a732e83a3778bdf44b220a80'
+            '368d5c2f7a84b5925b73b68275db17f412b4ff15bd9e6b332a3eb68fa64a19aa'
+            'b501a91de95e2dafc871bd3ba603157b632824f0827aa9b3077684cb94df4071'
+            'd0c4d703cc877a5204c3ed0126d83344798a27404db81fd9723d62afe717f165'
+            '92f541de4cccce0f0ae249a6395dbe4aea6458237a1f1b2e8e91745b5b298146'
+            'f2712966709d6974f553e1f0f1a5234a26adb6a0db159e7e94578951c03c1694'
+            'fa09fe9382b8a5d9bf906303e9806c1ff72c51a0c06efa1963582249720f7548'
+            '618b25c1e70fae56b9d19660136eec215e87495db7f1f9defef4bcdb5627accf'
+            'a670c59edb2c24ce7e5a586a1d6d04940f5c7a1fbbb9fe60568d4bf17a19cf39'
+            'ae648d90289d4a6c4858e3baa9961f498c690898ea99d31eb13a62c6aba8033d')
+
+package() {
+    install -Dm755 "$srcdir/battery.sh" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/battery.sh"
+    install -Dm755 "$srcdir/bluetooth.sh" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/bluetooth.sh"
+    install -Dm755 "$srcdir/bluetooth-popup.sh" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/bluetooth-popup.sh"
+    install -Dm755 "$srcdir/brightness.sh" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/brightness.sh"
+    install -Dm755 "$srcdir/capslock.sh" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/capslock.sh"
+    install -Dm755 "$srcdir/cavbar.sh" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/cavbar.sh"
+    install -Dm755 "$srcdir/cliphist.sh" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/cliphist.sh"
+    install -Dm755 "$srcdir/dnd.sh" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/dnd.sh"
+    install -Dm755 "$srcdir/emoji" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/emoji"
+    install -Dm755 "$srcdir/keybinds" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/keybinds"
+    install -Dm755 "$srcdir/media.sh" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/media.sh"
+    install -Dm755 "$srcdir/mic.sh" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/mic.sh"
+    install -Dm755 "$srcdir/network-traffic.sh" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/network-traffic.sh"
+    install -Dm755 "$srcdir/network.sh" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/network.sh"
+    install -Dm755 "$srcdir/ocr-copy" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/ocr-copy"
+    install -Dm755 "$srcdir/power-profile-balance" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/power/power-profile-balance"
+    install -Dm755 "$srcdir/power-profile-performance" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/power/power-profile-performance"
+    install -Dm755 "$srcdir/power-profile-powersave" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/power/power-profile-powersave"
+    install -Dm755 "$srcdir/power-profile-status" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/power/power-profile-status"
+    install -Dm755 "$srcdir/power-profile" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/power-profile"
+    install -Dm755 "$srcdir/screenshot" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/screenshot"
+    install -Dm755 "$srcdir/sysinfo.sh" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/sysinfo.sh"
+    install -Dm755 "$srcdir/toggle-floating" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/toggle-floating"
+    install -Dm755 "$srcdir/updates.sh" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/updates.sh"
+    install -Dm755 "$srcdir/volume.sh" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/volume.sh"
+    install -Dm755 "$srcdir/wallpaper-init" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/wallpaper-init"
+    install -Dm755 "$srcdir/wallpaper-random" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/wallpaper-random"
+    install -Dm755 "$srcdir/wallpaper-select" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/wallpaper-select"
+    install -Dm755 "$srcdir/wallpaper-set" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/wallpaper-set"
+    install -Dm755 "$srcdir/wifi-popup.sh" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/wifi-popup.sh"
+    install -Dm755 "$srcdir/safe-suspend" "$pkgdir/usr/share/atelier/configs/scripts/.local/bin/safe-suspend"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/atelier-config-scripts/LICENSE"
+}

@@ -1,0 +1,72 @@
+#!/bin/sh
+
+# Atelier session wrapper for Hyprland on display managers (SDDM) and TTYs.
+# It guarantees a session D-Bus bus at $XDG_RUNTIME_DIR/bus or reuses one that
+# is already running, then hands the session over to Hyprland's launcher.
+
+set -eu
+
+if [ -z "${XDG_RUNTIME_DIR:-}" ]; then
+    echo "atelier-hyprland-session: XDG_RUNTIME_DIR is not set" >&2
+    exit 1
+fi
+
+bus_socket="$XDG_RUNTIME_DIR/bus"
+bus_address="unix:path=$bus_socket"
+
+mkdir -p "$XDG_RUNTIME_DIR"
+chmod 700 "$XDG_RUNTIME_DIR" 2>/dev/null || true
+
+reuse_bus=0
+if [ -e "$bus_socket" ]; then
+    if [ -S "$bus_socket" ] && dbus-send --bus="$bus_address" --reply-timeout=2000 --print-reply --dest=org.freedesktop.DBus / org.freedesktop.DBus.GetId >/dev/null 2>&1; then
+        reuse_bus=1
+    else
+        rm -f "$bus_socket"
+    fi
+fi
+
+if command -v /usr/bin/start-hyprland >/dev/null 2>&1; then
+    hypr_command=/usr/bin/start-hyprland
+elif command -v Hyprland >/dev/null 2>&1; then
+    hypr_command=Hyprland
+else
+    echo "atelier-hyprland-session: Hyprland is not installed" >&2
+    exit 127
+fi
+
+if [ "$reuse_bus" -eq 1 ]; then
+    export DBUS_SESSION_BUS_ADDRESS="$bus_address"
+    unset DBUS_SESSION_BUS_PID
+    exec "$hypr_command" "$@"
+fi
+
+# Start a private bus at the canonical per-user runtime path. dbus-run-session
+# also exports DBUS_SESSION_BUS_ADDRESS and tears the bus down when Hyprland
+# exits. The listen directive unix:runtime=yes resolves to $XDG_RUNTIME_DIR/bus.
+bus_config="${TMPDIR:-/tmp}/atelier-dbus-session.XXXXXX"
+bus_config="$(mktemp "$bus_config")"
+cleanup() {
+    rm -f "$bus_config"
+}
+trap cleanup EXIT HUP INT TERM
+
+cat >"$bus_config" <<'EOF'
+<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+<busconfig>
+  <type>session</type>
+  <standard_session_servicedirs/>
+  <listen>unix:runtime=yes</listen>
+  <auth>EXTERNAL</auth>
+  <policy context="default">
+    <allow user="*"/>
+    <allow own="*"/>
+    <allow send_destination="*" eavesdrop="true"/>
+    <allow receive_sender="*" eavesdrop="true"/>
+    <allow eavesdrop="true"/>
+  </policy>
+</busconfig>
+EOF
+
+dbus-run-session --config-file="$bus_config" -- "$hypr_command" "$@"

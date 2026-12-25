@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Hyprland (Atelier)
+Comment=Hyprland with an Atelier-managed session D-Bus
+Exec=/usr/bin/atelier-hyprland-session
+Type=Application
+DesktopNames=Hyprland
+Keywords=tiling;wayland;compositor;

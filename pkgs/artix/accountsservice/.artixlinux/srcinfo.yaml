@@ -1,0 +1,56 @@
+---
+version: 26.27.3-2
+pkgbase:
+  name: accountsservice
+  pkgdesc: D-Bus interface for user account query and manipulation
+  pkgver: 26.27.3
+  pkgrel: 2
+  url: https://gitlab.freedesktop.org/accountsservice/accountsservice
+  arch:
+    - x86_64
+  license:
+    - GPL-3.0-or-later
+  checkdepends:
+    - glibc-locales
+    - python-dbusmock
+    - python-gobject
+  makedepends:
+    - docbook-xsl
+    - git
+    - glib2-devel
+    - gobject-introspection
+    - gtk-doc
+    - meson
+    - vala
+    - xmlto
+  depends:
+    - glib2
+    - glibc
+    - json-c
+    - libgcc
+    - libxcrypt
+    - polkit
+    - shadow
+  source:
+    - git+https://gitlab.freedesktop.org/accountsservice/accountsservice.git#tag=26.27.3
+    - 0001-tests-Drop-check-format-test.patch
+  b2sums:
+    - 8d69d3238ebe41733f32c39e752826ebff06b084f848f1a8fe3cc93d733a400dab2039fd747b8487b145a11d9ad745dce1d9f6f05389e2b8e0961b156f88c599
+    - e59a6c0d092a28d34cc9f7260aa58cbe73e2a4d5d303f5676fcc929764cd1158e59c330cbd0115e895ca0cae52ed31e4f3ad2e2549fb7dbf618bf8327f1c438d
+pkgname:
+  - name: accountsservice
+    depends:
+      - glib2
+      - glibc
+      - json-c
+      - libgcc
+      - libxcrypt
+      - polkit
+      - shadow
+      - libcrypt.so
+      - libglib-2.0.so
+      - libgobject-2.0.so
+      - libgio-2.0.so
+    provides:
+      - libaccountsservice.so
+# generated with artixpkg (Atelier local metadata)

@@ -1,0 +1,19 @@
+pkgbase = python-tap-py
+	pkgdesc = Test Anything Protocol (TAP) tools for Python
+	pkgver = 3.2.1
+	pkgrel = 1
+	url = https://github.com/python-tap/tappy
+	arch = any
+	license = BSD-2-Clause
+	makedepends = python-build
+	makedepends = python-hatchling
+	makedepends = python-installer
+	makedepends = python-wheel
+	depends = python
+	optdepends = python-more-itertools: TAP version 13 support
+	optdepends = python-yaml: TAP version 13 support
+	options = !strip
+	source = tap_py-3.2.1.tar.gz::https://files.pythonhosted.org/packages/37/d0/28b0c6c7fe464f70664f123e9f64f36acaf92767af98c1a82df6e2b49f41/tap_py-3.2.1.tar.gz
+	sha256sums = d03c9e6af0a56fad994f1c69f14041e676811d73eeeef20bf4077c43d621d608
+
+pkgname = python-tap-py

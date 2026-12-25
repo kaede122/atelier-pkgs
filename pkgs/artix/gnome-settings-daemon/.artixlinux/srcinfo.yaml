@@ -1,0 +1,70 @@
+---
+version: 51.1-2
+pkgbase:
+  name: gnome-settings-daemon
+  pkgdesc: GNOME Settings Daemon
+  pkgver: 51.1
+  pkgrel: 2
+  url: https://gitlab.gnome.org/GNOME/gnome-settings-daemon
+  arch:
+    - x86_64
+  groups:
+    - gnome
+  license:
+    - GPL-2.0-or-later
+    - LGPL-2.0-or-later
+  checkdepends:
+    - python-dbusmock
+    - python-gobject
+  makedepends:
+    - docbook-xsl
+    - git
+    - glib2-devel
+    - libxslt
+    - meson
+    - python
+    - udev
+    - usbguard
+  depends:
+    - alsa-lib
+    - bash
+    - dconf
+    - fontconfig
+    - gcr-4
+    - geoclue
+    - geocode-glib-2
+    - glib2
+    - glibc
+    - gnome-desktop-4
+    - gsettings-desktop-schemas
+    - gtk4
+    - libcanberra-pulse
+    - libcolord
+    - libcups
+    - libgcc
+    - libgudev
+    - libgweather-4
+    - libmm-glib
+    - libnm
+    - libnotify
+    - libp11-kit
+    - libpulse
+    - libx11
+    - libxfixes
+    - polkit
+    - pulse-native-provider
+    - libelogind
+    - upower
+  optdepends:
+    - 'usbguard: USB protection support'
+  backup:
+    - etc/xdg/Xwayland-session.d/00-xrdb
+  source:
+    - git+https://gitlab.gnome.org/GNOME/gnome-settings-daemon.git#tag=51.1
+    - git+https://gitlab.gnome.org/GNOME/libgnome-volume-control.git
+  b2sums:
+    - 52dd4163a11446ad7de40f0ac736dcbed18d72efbdb164bd790c947c375c840adde0d88a2ad2a920b29ed70611b87cf838c07478c228ccbf8cbde618582853f8
+    - SKIP
+pkgname:
+  - name: gnome-settings-daemon
+# generated with artixpkg (Atelier local metadata)

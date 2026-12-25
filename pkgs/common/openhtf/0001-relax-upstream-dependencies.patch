@@ -1,0 +1,19 @@
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -14,7 +14,6 @@
+ dependencies = [
+     "attrs>=19.3.0",
+     "colorama>=0.4.6",
+-    "contextlib2>=21.6.0",
+     "inflection>=0.5.1",
+     "google-auth>=1.34.0",
+     "mutablerecords>=0.4.1",
+@@ -23,7 +22,7 @@
+     "pyOpenSSL>=17.1.0",
+     "requests>=2.27.1",
+     "sockjs_tornado>=1.0.7",
+-    "tornado==6.5.8",
++    "tornado>=6.5.8",
+     "typing_extensions>=4.12.2",
+ ]
+ license = {file = "LICENSE"}

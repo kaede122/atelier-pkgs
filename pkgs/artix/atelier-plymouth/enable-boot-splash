@@ -1,0 +1,141 @@
+#!/bin/sh
+set -eu
+
+THEME_NAME=atelier-plymouth
+MKINITCPIO_CONF=${ATELIER_MKINITCPIO_CONF:-/etc/mkinitcpio.conf}
+GRUB_DEFAULTS=${ATELIER_GRUB_DEFAULTS:-/etc/default/grub}
+BACKUP_ROOT=${ATELIER_BACKUP_ROOT:-/var/backups/atelier-plymouth}
+
+say() { printf '%s\n' "$*"; }
+die() { say "ERROR: $*" >&2; exit 1; }
+
+if [ "$(id -u)" -ne 0 ]; then
+    if command -v sudo >/dev/null 2>&1; then
+        exec sudo "$0" "$@"
+    elif command -v doas >/dev/null 2>&1; then
+        exec doas "$0" "$@"
+    else
+        die "run as root (sudo or doas not found)."
+    fi
+fi
+
+[ -d "/usr/share/plymouth/themes/$THEME_NAME" ] || die "theme is not installed; run ./install first."
+command -v mkinitcpio >/dev/null 2>&1 || die "mkinitcpio is not installed."
+[ -f "$MKINITCPIO_CONF" ] || die "mkinitcpio configuration not found: $MKINITCPIO_CONF"
+
+HOOK_LIST=$(mkinitcpio -L 2>/dev/null) || die "could not enumerate mkinitcpio hooks."
+printf '%s\n' "$HOOK_LIST" | grep -Eq '(^|[[:space:]])plymouth([[:space:]]|$)' || die "mkinitcpio does not expose a 'plymouth' hook. Check the installed Artix plymouth package before continuing."
+
+HOOKS_COUNT=$(grep -Ec '^[[:space:]]*HOOKS[[:space:]]*=' "$MKINITCPIO_CONF" || true)
+[ "$HOOKS_COUNT" -eq 1 ] || die "expected exactly one active HOOKS=(...) assignment in $MKINITCPIO_CONF; edit it manually (see README.md)."
+HOOKS_LINE=$(grep -E '^[[:space:]]*HOOKS[[:space:]]*=' "$MKINITCPIO_CONF")
+printf '%s\n' "$HOOKS_LINE" | grep -q '(' && printf '%s\n' "$HOOKS_LINE" | grep -q ')' || die "multiline or unusual HOOKS syntax found; edit the hook manually (see README.md)."
+
+REGENERATE_GRUB=0
+STAMP=$(date +%Y%m%d-%H%M%S)
+BACKUP_DIR="$BACKUP_ROOT/$STAMP"
+install -d -m 0700 "$BACKUP_DIR"
+cp -a "$MKINITCPIO_CONF" "$BACKUP_DIR/mkinitcpio.conf"
+if [ -f "$GRUB_DEFAULTS" ]; then
+    cp -a "$GRUB_DEFAULTS" "$BACKUP_DIR/grub-defaults"
+fi
+say "Configuration backup: $BACKUP_DIR"
+
+COMMITTED=0
+ROLLING_BACK=0
+rollback() {
+    status=$?
+    trap - EXIT HUP INT TERM
+    if [ "$COMMITTED" -eq 0 ] && [ "$ROLLING_BACK" -eq 0 ]; then
+        ROLLING_BACK=1
+        say "Activation failed; restoring configuration backups..." >&2
+        cp -a "$BACKUP_DIR/mkinitcpio.conf" "$MKINITCPIO_CONF" || true
+        if [ -f "$BACKUP_DIR/grub-defaults" ]; then
+            cp -a "$BACKUP_DIR/grub-defaults" "$GRUB_DEFAULTS" || true
+        fi
+        mkinitcpio -P || true
+        if command -v grub-mkconfig >/dev/null 2>&1 && [ -d /boot/grub ]; then
+            grub-mkconfig -o /boot/grub/grub.cfg || true
+        fi
+    fi
+    exit "$status"
+}
+trap rollback EXIT HUP INT TERM
+
+# Add the Plymouth build/runtime hook immediately after udev.
+if ! printf '%s\n' "$HOOKS_LINE" | grep -Eq '(^|[[:space:](])plymouth([[:space:])]|$)'; then
+    printf '%s\n' "$HOOKS_LINE" | grep -Eq '(^|[[:space:](])udev([[:space:])]|$)' || die "the active HOOKS array has no udev token; refusing to guess hook order."
+    TMP_CONF=$(mktemp "${MKINITCPIO_CONF}.atelier.XXXXXX")
+    awk '
+        /^[[:space:]]*HOOKS[[:space:]]*=/ {
+            sub(/udev/, "udev plymouth")
+        }
+        { print }
+    ' "$MKINITCPIO_CONF" > "$TMP_CONF"
+    chmod --reference="$MKINITCPIO_CONF" "$TMP_CONF"
+    chown --reference="$MKINITCPIO_CONF" "$TMP_CONF" 2>/dev/null || true
+    cat "$TMP_CONF" > "$MKINITCPIO_CONF"
+    rm -f "$TMP_CONF"
+    say "Added 'plymouth' after 'udev' in $MKINITCPIO_CONF."
+else
+    say "Plymouth hook is already present in $MKINITCPIO_CONF."
+fi
+
+# Add quiet+splash to a conventional GRUB configuration, without overwriting existing options.
+if [ -f "$GRUB_DEFAULTS" ]; then
+    GRUB_LINE_COUNT=$(grep -Ec '^[[:space:]]*GRUB_CMDLINE_LINUX_DEFAULT=' "$GRUB_DEFAULTS" || true)
+    if [ "$GRUB_LINE_COUNT" -eq 1 ]; then
+        GRUB_LINE=$(grep -E '^[[:space:]]*GRUB_CMDLINE_LINUX_DEFAULT=' "$GRUB_DEFAULTS")
+        case "$GRUB_LINE" in
+            *'="'*) ;;
+            *) die "GRUB_CMDLINE_LINUX_DEFAULT is not a conventional double-quoted assignment; edit it manually." ;;
+        esac
+        CMDLINE=$(printf '%s\n' "$GRUB_LINE" | sed -E 's/^[[:space:]]*GRUB_CMDLINE_LINUX_DEFAULT="([^"]*)".*$/\1/')
+        case " $CMDLINE " in *" quiet "*) ;; *) CMDLINE="$CMDLINE quiet" ;; esac
+        case " $CMDLINE " in *" splash "*) ;; *) CMDLINE="$CMDLINE splash" ;; esac
+        TMP_GRUB=$(mktemp "${GRUB_DEFAULTS}.atelier.XXXXXX")
+        awk -v value="$CMDLINE" '
+            /^[[:space:]]*GRUB_CMDLINE_LINUX_DEFAULT="/ && !done {
+                prefix=$0; sub(/=.*/, "=\"", prefix)
+                suffix=$0; sub(/^.*\"/, "", suffix)
+                print prefix value "\"" suffix
+                done=1
+                next
+            }
+            { print }
+            END { if (!done) exit 2 }
+        ' "$GRUB_DEFAULTS" > "$TMP_GRUB" || die "could not safely update GRUB_CMDLINE_LINUX_DEFAULT."
+        chmod --reference="$GRUB_DEFAULTS" "$TMP_GRUB"
+        chown --reference="$GRUB_DEFAULTS" "$TMP_GRUB" 2>/dev/null || true
+        cat "$TMP_GRUB" > "$GRUB_DEFAULTS"
+        rm -f "$TMP_GRUB"
+        say "Ensured 'quiet splash' in $GRUB_DEFAULTS."
+
+        if command -v grub-mkconfig >/dev/null 2>&1 && [ -d /boot/grub ]; then
+            REGENERATE_GRUB=1
+        else
+            say "WARNING: GRUB defaults updated, but grub-mkconfig or /boot/grub is unavailable. Regenerate your GRUB config manually."
+        fi
+    elif [ "$GRUB_LINE_COUNT" -eq 0 ]; then
+        say "No GRUB_CMDLINE_LINUX_DEFAULT assignment found; configure 'quiet splash' in your selected bootloader manually."
+    else
+        die "multiple GRUB_CMDLINE_LINUX_DEFAULT assignments found; edit /etc/default/grub manually."
+    fi
+else
+    say "No /etc/default/grub found. GRUB was not assumed; add 'quiet splash' to your active bootloader entry manually."
+fi
+
+say "Rebuilding all mkinitcpio presets..."
+mkinitcpio -P
+if [ "$REGENERATE_GRUB" -eq 1 ]; then
+    say "Regenerating GRUB configuration..."
+    grub-mkconfig -o /boot/grub/grub.cfg
+fi
+COMMITTED=1
+trap - EXIT HUP INT TERM
+
+say ""
+say "Atelier Plymouth early-boot integration completed."
+say "Backup retained at: $BACKUP_DIR"
+say "This helper does not install init-system-specific services."
+say "Reboot only after reviewing the generated initramfs and bootloader configuration."

@@ -1,0 +1,28 @@
+dist/
+*.pkg.tar.zst
+*.pkg.tar.zst.sig
+*.src.tar.gz
+# Downloaded source archives are build inputs, not tracked package sources.
+*.tar.gz
+*.tar.xz
+*.tar.zst
+*.zip
+*.log
+*.log.*
+*.swp
+__pycache__/
+*.pyc
+_srcdest/
+
+# Local build and publishing helpers (validation remains available to CI).
+/scripts/build-common.sh
+/scripts/build-package.sh
+/scripts/publish-sourceforge.sh
+/scripts/select-packages.sh
+/scripts/verify-repository.sh
+/scripts/build-local.sh
+/scripts/create-repository.sh
+/scripts/resolve-build-order.py
+
+# Internal Atelier documentation.
+/docs/

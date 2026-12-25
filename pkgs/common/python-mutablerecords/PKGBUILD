@@ -1,0 +1,44 @@
+# Maintainer: Atelier Workstation <atelier@localhost>
+# Derived from the PyPI release metadata for mutablerecords 0.4.1.
+pkgname=python-mutablerecords
+_pyname=mutablerecords
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="Easily create classes with mutable and immutable fields"
+arch=('any')
+url="https://github.com/chainreactionmfg/mutablerecords"
+license=('Apache-2.0')
+depends=('python')
+makedepends=(
+  'python-build'
+  'python-installer'
+  'python-setuptools'
+  'python-wheel'
+)
+options=('!strip')
+source=(
+  "${_pyname}-${pkgver}.tar.gz::https://files.pythonhosted.org/packages/db/20/905640389fa42372d6c5200a6bb7a919511ef4669fd50203e05e6805479e/mutablerecords-${pkgver}.tar.gz"
+  "LICENSE"
+)
+sha256sums=(
+  'be54b2688c87126866fc52414bd1f10d6e2943f79bf92665fec95399252108b4'
+  '29d19f1ab9b74c3841d9f7f9f3f3f478b9dabcdd6a62de3fefd34aba47ac15c5'
+)
+
+build() {
+  cd "$srcdir/${_pyname}-${pkgver}"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "$srcdir/${_pyname}-${pkgver}"
+  PYTHONPATH="$PWD" python -c "import mutablerecords"
+}
+
+package() {
+  cd "$srcdir/${_pyname}-${pkgver}"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  # Upstream sdist 0.4.1 does not ship LICENSE; the license text is installed
+  # from the upstream repository (see README.md).
+  install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

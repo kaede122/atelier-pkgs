@@ -1,0 +1,33 @@
+pkgname=atelier-wallpaper-packs
+pkgver=20260919
+pkgrel=2
+pkgdesc='Atelier wallpaper collection (template for ~/Pictures/atelier-wallpaper-packs)'
+arch=('any')
+license=('GPL3')
+
+package() {
+    local wallpaper_root="$pkgdir/usr/share/atelier/configs/wallpaper-packs/Pictures/atelier-wallpaper-packs"
+    local image_count
+
+    install -d "$wallpaper_root"
+
+    for category in Anime Branding Nature; do
+        [[ -d "$startdir/$category" ]] || {
+            echo "ERROR: missing local wallpaper category: $startdir/$category" >&2
+            return 1
+        }
+        cp -a "$startdir/$category" "$wallpaper_root/"
+    done
+
+    image_count="$(find "$wallpaper_root" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.avif' -o -iname '*.jxl' \) -print | wc -l)"
+    (( image_count > 0 )) || {
+        echo 'ERROR: no local wallpaper image files found.' >&2
+        return 1
+    }
+
+    find "$wallpaper_root" -type d -exec chmod 0755 {} +
+    find "$wallpaper_root" -type f -exec chmod 0644 {} +
+
+    install -Dm644 "$startdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 "$startdir/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

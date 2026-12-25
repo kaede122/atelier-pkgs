@@ -1,0 +1,19 @@
+pkgbase = python-mutablerecords
+	pkgdesc = Easily create classes with mutable and immutable fields
+	pkgver = 0.4.1
+	pkgrel = 1
+	url = https://github.com/chainreactionmfg/mutablerecords
+	arch = any
+	license = Apache-2.0
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-setuptools
+	makedepends = python-wheel
+	depends = python
+	options = !strip
+	source = mutablerecords-0.4.1.tar.gz::https://files.pythonhosted.org/packages/db/20/905640389fa42372d6c5200a6bb7a919511ef4669fd50203e05e6805479e/mutablerecords-0.4.1.tar.gz
+	source = LICENSE
+	sha256sums = be54b2688c87126866fc52414bd1f10d6e2943f79bf92665fec95399252108b4
+	sha256sums = 29d19f1ab9b74c3841d9f7f9f3f3f478b9dabcdd6a62de3fefd34aba47ac15c5
+
+pkgname = python-mutablerecords

@@ -1,0 +1,18 @@
+pkgbase = atelier-config-neofetch
+	pkgdesc = Atelier template: Neofetch profiles with Atelier crest for Kitty and Ghostty
+	pkgver = 1.1.1
+	pkgrel = 3
+	url = https://github.com/dylanaraps/neofetch
+	arch = any
+	license = custom
+	depends = neofetch
+	optdepends = kitty: kitty image backend (kitty +kitten icat) and Kitty terminal
+	optdepends = imagemagick: ImageMagick convert required by Neofetch image mode
+	source = config-kitty.conf
+	source = config-ghostty.conf
+	source = Myne-Workshop-Crest.png
+	sha256sums = f9543252ecf5703d652c19de016251d0bba2452d3f40c3ba56cf4e4108ffa2da
+	sha256sums = 1bf9a5b469f73c516921211616c5ca31886e197d7a9614f408bef4e33c0edbf3
+	sha256sums = 60d101efc86e27fdd5d7c0bfa0b2626090964269b8c56ff20cfa6615362a8514
+
+pkgname = atelier-config-neofetch

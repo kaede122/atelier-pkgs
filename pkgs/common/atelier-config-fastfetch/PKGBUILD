@@ -1,0 +1,35 @@
+pkgname=atelier-config-fastfetch
+pkgver=1.1.1
+pkgrel=2
+pkgdesc='Atelier template: Fastfetch profiles with Artix built-in ASCII and welcome cards'
+arch=('any')
+url='https://github.com/fastfetch-cli/fastfetch'
+license=('custom')
+depends=('fastfetch')
+source=(
+  'config-ascii.jsonc'
+  'config-ghostty.jsonc'
+  'config-kitty.jsonc'
+  'welcome-ghostty.jsonc'
+  'welcome-kitty.jsonc'
+  'welcome.png'
+)
+sha256sums=(
+  'c4b16a870c637dae4f9a982835b42d7bdcc37a41e8ee91acc3b70d49fa516f3a'
+  'b7c95febb702a9b3d4b047532e9160482045aa7ba871871777aa629411d9f861'
+  '6cc85351516c5e80f15c70d6e3bc92ffc0649bb5494bf497bcb7a4d9fa0bf7eb'
+  '355aac80b1f652ae2a3cff2571529d9812c1a8d8b296ffd389e74cc4bd01b3ff'
+  'fd15023c99c5997f732bb7beb7f690f5ce17c93df17beff1d90a761354a3affe'
+  'ff0bc993b4251dda44932626aa5fc7a2a6d19337b9af9a9e7ed70d7ae0333caf'
+)
+
+package() {
+    local dest="$pkgdir/usr/share/atelier/configs/fastfetch/.config/fastfetch"
+
+    install -Dm644 "$srcdir/config-ascii.jsonc" "$dest/config-ascii.jsonc"
+    install -Dm644 "$srcdir/config-ghostty.jsonc" "$dest/config-ghostty.jsonc"
+    install -Dm644 "$srcdir/config-kitty.jsonc" "$dest/config-kitty.jsonc"
+    install -Dm644 "$srcdir/welcome-ghostty.jsonc" "$dest/welcome-ghostty.jsonc"
+    install -Dm644 "$srcdir/welcome-kitty.jsonc" "$dest/welcome-kitty.jsonc"
+    install -Dm644 "$srcdir/welcome.png" "$dest/welcome.png"
+}

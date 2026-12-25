@@ -1,0 +1,58 @@
+---
+version: 51.0-2
+pkgbase:
+  name: gnome-session
+  pkgdesc: The GNOME Session Handler
+  pkgver: 51.0
+  pkgrel: 2
+  url: https://gitlab.gnome.org/GNOME/gnome-session
+  arch:
+    - x86_64
+  groups:
+    - gnome
+  license:
+    - GPL-2.0-or-later
+  makedepends:
+    - docbook-xsl
+    - git
+    - glib2-devel
+    - libxslt
+    - meson
+    - xmlto
+  depends:
+    - bash
+    - dconf
+    - dbus
+    - glib2
+    - glibc
+    - gnome-desktop-4
+    - gnome-settings-daemon
+    - gsettings-desktop-schemas
+    - libgcc
+    - libelogind
+    - util-linux
+  optdepends:
+    - 'gnome-keyring: Secrets service backend'
+  provides:
+    - gnome-mimeapps
+  conflicts:
+    - gnome-mimeapps
+  replaces:
+    - gnome-mimeapps
+  source:
+    - git+https://gitlab.gnome.org/GNOME/gnome-session.git#tag=51.0
+    - systemd-optional.patch
+    - autostart-condition.patch
+    - gnome-session-init-worker
+    - gnome-login
+    - dbus-run-session-if-needed
+  b2sums:
+    - 341be544f20ccb5b7e919fea5d62b2455772d64b9e20f7f26dbe98932e65fad59f350b70a28170fd8d1ee3bb9731dabefb2512d82f4eab4ca7a44f8030eb5fc2
+    - b94c109582b6163fee9cba304cb953c7476cf524fdb656695a41f5107f031eee90dfafb12f337cf749caf4c69e665d67ce544220a0ac0415d68581f95429ef2a
+    - 92223a9899782296bd655c11680c8a829d3703695f8a523b45b1781c337e9890ad56de7f5280e7e8d6e46f6c0ddef776676617d820a1e5c565602dac2dc7eab5
+    - c14d08758f3f5430f311715222bd007ca2e18731e890d9534edcf531a679ad6b488aec654cffa1344a4cf7cbb3d84db5a81ae240a75d7544c0fa83e2a006789d
+    - 4d805db05e5a53e97c40d2e3ec5a89ed0ba174ae22a0e1fa3dc41dd90de0717bc5d6195ec5ec6af2476f13e34e6d3984246b8e803a8c118e8d2d1b05567e2da1
+    - 404ef479f32a8af7d6bac415bcdfe793e7abe39354ac329f95cc9c55c0fd9a16ad574bd1d90b95f34781b356be97d1ffab8ccbbf2907c62659e48bd1b90a8e62
+pkgname:
+  - name: gnome-session
+# generated with artixpkg (Atelier local metadata)

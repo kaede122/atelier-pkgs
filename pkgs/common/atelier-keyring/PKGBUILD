@@ -1,0 +1,46 @@
+pkgname=atelier-keyring
+pkgver=20261224
+pkgrel=1
+pkgdesc='Atelier package repository PGP keyring'
+arch=('any')
+url='https://sourceforge.net/projects/atelier-repository/'
+license=('MIT')
+depends=('pacman')
+makedepends=('gnupg')
+install='atelier-keyring.install'
+source=(
+  'atelier.gpg'
+  'atelier-trusted'
+  'atelier-revoked'
+  'LICENSE'
+)
+sha256sums=('c9e29ccd8ebc26d16a1d1143d1c1b0e834d13ba630b610195795b520c7b754a1'
+            '399dcc457875f21a83980935478c0c486f2c5c1eeffb49208ecf4e18db7033d2'
+            'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
+            '83068b68324894ca409d21720d7292c65140db577245a95ffbfac783f5e5c877')
+
+prepare() {
+    local key_fingerprints
+    key_fingerprints="$(
+        gpg --batch --with-colons --show-keys "$srcdir/atelier.gpg" 2>/dev/null \
+            | awk -F: '
+                $1 == "pub" { waiting = 1; next }
+                waiting && $1 == "fpr" { print $10; waiting = 0 }
+            '
+    )"
+    if [[ "$key_fingerprints" != "DECA4D40C8F95E7445E061A289775D98EF4A4DA4" ]]; then
+        printf 'ERROR: atelier.gpg must contain exactly the official Atelier key DECA4D40C8F95E7445E061A289775D98EF4A4DA4\n' >&2
+        return 1
+    fi
+}
+
+package() {
+    install -Dm644 "$srcdir/atelier.gpg" \
+        "$pkgdir/usr/share/pacman/keyrings/atelier.gpg"
+    install -Dm644 "$srcdir/atelier-trusted" \
+        "$pkgdir/usr/share/pacman/keyrings/atelier-trusted"
+    install -Dm644 "$srcdir/atelier-revoked" \
+        "$pkgdir/usr/share/pacman/keyrings/atelier-revoked"
+    install -Dm644 "$srcdir/LICENSE" \
+        "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

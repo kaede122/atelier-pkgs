@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+addr="$(hyprctl activewindow -j | jq -r '.address // empty')"
+if [[ -z "$addr" ]]; then
+    exit 0
+fi
+
+# Toggle floating on the active window.
+hyprctl dispatch "hl.dsp.window.float({ action = \"toggle\", window = \"address:$addr\" })" >/dev/null
+
+# Resize to 55% of the focused monitor, matching the legacy
+# "resizeactive exact 55% 55%" behavior.
+read -r width height < <(
+    hyprctl monitors -j |
+        jq -r '.[] | select(.focused) | "\(.width) \(.height)"' |
+        head -n1
+)
+if [[ -n "${width:-}" && -n "${height:-}" ]]; then
+    hyprctl dispatch "hl.dsp.window.resize({ x = $((width * 55 / 100)), y = $((height * 55 / 100)), window = \"address:$addr\" })" >/dev/null
+fi

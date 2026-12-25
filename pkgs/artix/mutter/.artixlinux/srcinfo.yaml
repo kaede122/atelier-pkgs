@@ -1,0 +1,110 @@
+---
+version: 51.2-3
+pkgbase:
+  name: mutter
+  pkgdesc: Window manager and compositor for GNOME
+  pkgver: 51.2
+  pkgrel: 3
+  url: https://gitlab.gnome.org/GNOME/mutter
+  arch:
+    - x86_64
+  license:
+    - GPL-2.0-or-later
+  makedepends:
+    - bash-completion
+    - gi-docgen
+    - git
+    - glib2-devel
+    - gobject-introspection
+    - meson
+    - python-docutils
+    - sysprof
+    - wayland-protocols
+  depends:
+    - at-spi2-core
+    - cairo
+    - colord
+    - dconf
+    - egl-wayland
+    - fontconfig
+    - fribidi
+    - gdk-pixbuf2
+    - glib2
+    - glibc
+    - glycin
+    - gnome-desktop-4
+    - gnome-settings-daemon
+    - graphene
+    - gsettings-desktop-schemas
+    - gtk4
+    - harfbuzz
+    - iio-sensor-proxy
+    - lcms2
+    - libcanberra
+    - libcolord
+    - libdisplay-info
+    - libdrm
+    - libei
+    - libgcc
+    - libgirepository
+    - libglvnd
+    - libgudev
+    - libinput
+    - libpipewire
+    - libsysprof-capture
+    - libwacom
+    - libx11
+    - libxau
+    - libxcb
+    - libxcomposite
+    - libxcursor
+    - libxdamage
+    - libxext
+    - libxfixes
+    - libxi
+    - libxinerama
+    - libxkbcommon
+    - libxrandr
+    - mesa
+    - pango
+    - pipewire
+    - pixman
+    - python
+    - python-argcomplete
+    - python-dbus
+    - python-gobject
+    - startup-notification
+    - libelogind
+    - wayland
+    - xorg-xwayland
+  source:
+    - git+https://gitlab.gnome.org/GNOME/mutter.git#tag=51.2
+    - git+https://gitlab.gnome.org/GNOME/gvdb.git#commit=b54bc5da25127ef416858a3ad92e57159ff565b3
+  b2sums:
+    - b5d7a1cab2f2b244dd0e5383893dfb0a86652cccf3a3ec004d36636e4bdd9251dc30606ad3cc783c0052850c0d9e7467b537e3b7464de7ebf2d11331e6fd0b53
+    - f989bc2ceb52aad3c6a23c439df3bbc672bc11d561a247d19971d30cc85ed5d42295de40f8e55b13404ed32aa44f12307c9f5b470f2e288d1c9c8329255c43bf
+pkgname:
+  - name: mutter
+    optdepends:
+      - 'bash-completion: Bash completions for gdctl'
+      - 'mutter-devkit: Mutter SDK, "MDK"'
+    provides:
+      - libmutter-51.so
+  - name: mutter-devkit
+    pkgdesc: GNOME Mutter Development Kit
+    depends:
+      - cairo
+      - glib2
+      - glibc
+      - gtk4
+      - hicolor-icon-theme
+      - libadwaita
+      - libei
+      - libgcc
+      - libpipewire
+      - libxkbcommon
+      - mutter
+  - name: mutter-docs
+    pkgdesc: Window manager and compositor for GNOME (documentation)
+    depends: []
+# generated with artixpkg (Atelier local metadata)

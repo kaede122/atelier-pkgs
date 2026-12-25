@@ -1,0 +1,91 @@
+pkgname=atelier-config-hyprland
+pkgver=1.1.1
+pkgrel=6
+pkgdesc='Atelier template: Hyprland, hyprlock, hypridle, hyprshade, kanshi (Nuroneko)'
+arch=('any')
+url='https://github.com/AikoAii/nuroneko'
+license=('MIT')
+depends=('dbus' 'hyprland')
+optdepends=(
+  'atelier-config-scripts: user scripts referenced by hypridle and keybinds'
+  'atelier-config-mpd: MPD and ncmpcpp session integration'
+  'awww: animated wallpaper daemon'
+  'blueman: Bluetooth applet and manager'
+  'hypridle: idle daemon'
+  'hyprlock: lock screen'
+  'hyprpaper: static wallpaper daemon'
+  'kanshi: display output configuration'
+  'network-manager-applet: NetworkManager tray applet'
+  'polkit-gnome: authentication agent'
+  'swaync: notification center'
+  'waybar: status bar'
+  'xdg-desktop-portal-hyprland: desktop portals'
+)
+source=(
+  'appearance.conf'
+  'autostart.conf'
+  'env.conf'
+  'input.conf'
+  'keybindings.conf'
+  'layout.conf'
+  'misc.conf'
+  'monitors.conf'
+  'rules.conf'
+  'variables.conf'
+  'hypridle.conf'
+  'hyprland.conf'
+  'hyprland.lua'
+  'hyprlock.conf'
+  'hyprpaper.conf'
+  'keybinds_ui.txt'
+  'config.toml'
+  'config.example'
+  'atelier-hyprland-session'
+  'atelier-hyprland.desktop'
+  'LICENSE'
+)
+sha256sums=('9a5bc8b1c85c40be4e603e0b3407f165acb3ed52c1a3dc33564218149bb73db6'
+            'f7fbd5e782c30c69f367c16c0b1b21530705da59bb024e20a74ae7f8a6c81688'
+            '709eae52d3ada06c835ed2d293512ccca7ef27fcc25105f514ac0564b59c05e5'
+            'b3fb7fd115797c5d713b165c7bd193da75a1bc2a2058e336a8123ac6a45b48fd'
+            '85834045774cd3d2735766c8e107fc617d82d0de2017030cf0d19c5dbd0b84ef'
+            'c842734d7d40ec4ad66308648f6072bf8cc96d8a9d355fd87ff90b0bc9d548d0'
+            'a9f7e0f4336196323b344198f7ab6a75c536a7c60ed7558c854ae45123150407'
+            'a4d75aedac0e468881e7cd38a88db60daa0833754dccb986bffdcb029f9a7cf8'
+            'f98d6d5e10eabdee7122f87a6fba67bd40bfe6e0e5aa5af91ffe307834ff7ea7'
+            '140775d8a03414db645ccc84da112a88d63b00946a7ef0e1e0e2419c445765eb'
+            'ac692c278e6cf6e350d5861854bb91f3cae021ee0f3941dbdd2aa071ee40654d'
+            'a1faabaa043acc9df41bb8049cd420f274472ba0205a161cd61cede0ddc1a26a'
+            'ecd2ed9355960b838ad101f645662f5135c44018efa09a0d863f0db5f37eaa50'
+            '969f5fcd0d87c8fba9ebad04a81c5a020fae3004d442ad55df06b3bb47889394'
+            '5bc5f222fb488e3b3b58d1db53974e97ed4130494785ad078f7acd826b654e25'
+            '8300700343588274227554aa51f016ecf6388f0e1731b8a7508d77243d2b3001'
+            'b21f94911cc8d74b6c2fb48c121d4ccc4d174af210f795e57553aeae50bbc66c'
+            '4949bbe57004cd7985c16a9fe66db9d55fb1fba5d933264aea7fc78e6faf5595'
+            '8f1b187cc3523cebf2ba9fe760c4f6053893e4c9fb8b628d5d943ed8d5102a76'
+            '3ea4dbda0a4107e7e83d7f3db72f3a832b7a2de2f91add3b2901874f1039eb6c'
+            'ae648d90289d4a6c4858e3baa9961f498c690898ea99d31eb13a62c6aba8033d')
+
+package() {
+    install -Dm644 "$srcdir/appearance.conf" "$pkgdir/usr/share/atelier/configs/hyprland/.config/hypr/configs/appearance.conf"
+    install -Dm644 "$srcdir/autostart.conf" "$pkgdir/usr/share/atelier/configs/hyprland/.config/hypr/configs/autostart.conf"
+    install -Dm644 "$srcdir/env.conf" "$pkgdir/usr/share/atelier/configs/hyprland/.config/hypr/configs/env.conf"
+    install -Dm644 "$srcdir/input.conf" "$pkgdir/usr/share/atelier/configs/hyprland/.config/hypr/configs/input.conf"
+    install -Dm644 "$srcdir/keybindings.conf" "$pkgdir/usr/share/atelier/configs/hyprland/.config/hypr/configs/keybindings.conf"
+    install -Dm644 "$srcdir/layout.conf" "$pkgdir/usr/share/atelier/configs/hyprland/.config/hypr/configs/layout.conf"
+    install -Dm644 "$srcdir/misc.conf" "$pkgdir/usr/share/atelier/configs/hyprland/.config/hypr/configs/misc.conf"
+    install -Dm644 "$srcdir/monitors.conf" "$pkgdir/usr/share/atelier/configs/hyprland/.config/hypr/configs/monitors.conf"
+    install -Dm644 "$srcdir/rules.conf" "$pkgdir/usr/share/atelier/configs/hyprland/.config/hypr/configs/rules.conf"
+    install -Dm644 "$srcdir/variables.conf" "$pkgdir/usr/share/atelier/configs/hyprland/.config/hypr/configs/variables.conf"
+    install -Dm644 "$srcdir/hypridle.conf" "$pkgdir/usr/share/atelier/configs/hyprland/.config/hypr/hypridle.conf"
+    install -Dm644 "$srcdir/hyprland.conf" "$pkgdir/usr/share/atelier/configs/hyprland/.config/hypr/hyprland.conf"
+    install -Dm644 "$srcdir/hyprland.lua" "$pkgdir/usr/share/atelier/configs/hyprland/.config/hypr/hyprland.lua"
+    install -Dm644 "$srcdir/hyprlock.conf" "$pkgdir/usr/share/atelier/configs/hyprland/.config/hypr/hyprlock.conf"
+    install -Dm644 "$srcdir/hyprpaper.conf" "$pkgdir/usr/share/atelier/configs/hyprland/.config/hypr/hyprpaper.conf"
+    install -Dm644 "$srcdir/keybinds_ui.txt" "$pkgdir/usr/share/atelier/configs/hyprland/.config/hypr/keybinds_ui.txt"
+    install -Dm644 "$srcdir/config.toml" "$pkgdir/usr/share/atelier/configs/hyprland/.config/hyprshade/config.toml"
+    install -Dm644 "$srcdir/config.example" "$pkgdir/usr/share/atelier/configs/hyprland/.config/kanshi/config.example"
+    install -Dm755 "$srcdir/atelier-hyprland-session" "$pkgdir/usr/bin/atelier-hyprland-session"
+    install -Dm644 "$srcdir/atelier-hyprland.desktop" "$pkgdir/usr/share/wayland-sessions/atelier-hyprland.desktop"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/atelier-config-hyprland/LICENSE"
+}

@@ -1,0 +1,28 @@
+pkgname=atelier-config-mpd
+pkgver=1.1.1
+pkgrel=2
+pkgdesc='Atelier template: MPD and ncmpcpp session integration (Nuroneko)'
+arch=('any')
+url='https://github.com/AikoAii/nuroneko'
+license=('MIT')
+depends=('mpd' 'mpc' 'mpd-mpris')
+optdepends=(
+  'ncmpcpp: terminal MPD client'
+)
+source=(
+  'mpd.conf'
+  'ncmpcpp.conf'
+  'atelier-mpd-session'
+  'LICENSE'
+)
+sha256sums=('ebecc35b4d6b4bc4709302d8e4df8edb213112b0b429688180a8a5d40d2267cf'
+            '5753c37e206546e6254d1eb2db4d3e06ac843e3f00e2506faea2673c4ac16e1c'
+            '929f0c41bdff833c7870e93b6c2bc4c2a18e60d19f53fed16563f99384681315'
+            'ae648d90289d4a6c4858e3baa9961f498c690898ea99d31eb13a62c6aba8033d')
+
+package() {
+    install -Dm644 "$srcdir/mpd.conf" "$pkgdir/usr/share/atelier/configs/mpd/.config/mpd/mpd.conf"
+    install -Dm644 "$srcdir/ncmpcpp.conf" "$pkgdir/usr/share/atelier/configs/mpd/.config/ncmpcpp/config"
+    install -Dm755 "$srcdir/atelier-mpd-session" "$pkgdir/usr/bin/atelier-mpd-session"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/atelier-config-mpd/LICENSE"
+}

@@ -1,0 +1,26 @@
+pkgname=atelier-config-niri
+pkgver=1.0.0
+pkgrel=4
+pkgdesc='Atelier template: standalone Niri compositor configuration'
+arch=('any')
+url='https://github.com/YaLTeR/niri'
+license=('custom')
+depends=('niri')
+source=(
+  'niri-config.kdl'
+  'waybar.kdl'
+  'noctalia.kdl'
+)
+sha256sums=(
+  'ef0ab140cd255c427545af9a940e1b83f91ea62a694c05fdb1c8006efbf54f82'
+  '3264dc8581e0336624f007b96616d844966c4ab0b380cd841cf486cecfabfdab'
+  'ab7dba866e95e24097226af33d87e6bc247641309f48612063c2d7f00ce2a7f9'
+)
+
+package() {
+    local dest="$pkgdir/usr/share/atelier/configs/niri/.config/niri"
+
+    install -Dm644 "$srcdir/niri-config.kdl" "$dest/config.kdl"
+    install -Dm644 "$srcdir/waybar.kdl" "$dest/profiles/waybar.kdl"
+    install -Dm644 "$srcdir/noctalia.kdl" "$dest/profiles/noctalia.kdl"
+}

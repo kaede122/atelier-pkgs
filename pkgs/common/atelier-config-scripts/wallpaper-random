@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+
+set -Eeuo pipefail
+
+PICTURES_DIR="${XDG_PICTURES_DIR:-$HOME/Pictures}"
+WALL_DIR="$PICTURES_DIR/atelier-wallpaper-packs"
+CURRENT="$WALL_DIR/.current"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
+log() {
+    printf '[wallpaper-random] %s\n' "$*" >&2
+}
+
+collect_images() {
+    local dir="$1"
+    [[ -d "$dir" ]] || return 0
+    find "$dir" -mindepth 1 -name '.*' -prune -o -type f \
+        \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.gif' \) \
+        -print0 2>/dev/null | sort -z
+}
+
+for bin in find sort readlink shuf; do
+    if ! command -v "$bin" >/dev/null 2>&1; then
+        log "Required command not found: $bin"
+        exit 127
+    fi
+done
+
+FALLBACK_WALL_DIR="/usr/share/atelier/configs/wallpaper-packs/Pictures/atelier-wallpaper-packs"
+if [[ ! -d "$WALL_DIR" && ! -d "$FALLBACK_WALL_DIR" ]]; then
+    log "Wallpaper directory does not exist: $WALL_DIR"
+    exit 1
+fi
+
+if [[ ! -x "$SCRIPT_DIR/wallpaper-set" ]]; then
+    log "wallpaper-set is missing or not executable: $SCRIPT_DIR/wallpaper-set"
+    exit 127
+fi
+
+mapfile -d '' images < <(collect_images "$WALL_DIR")
+if (( ${#images[@]} == 0 )); then
+    mapfile -d '' images < <(collect_images "$FALLBACK_WALL_DIR")
+fi
+
+if (( ${#images[@]} == 0 )); then
+    log "No wallpaper images found in $WALL_DIR or $FALLBACK_WALL_DIR"
+    exit 1
+fi
+
+previous="$(readlink -f -- "$CURRENT" 2>/dev/null || true)"
+
+if (( ${#images[@]} > 1 )); then
+    candidates=()
+    for img in "${images[@]}"; do
+        [[ "$img" == "$previous" ]] || candidates+=("$img")
+    done
+    images=("${candidates[@]}")
+fi
+
+mapfile -d '' -t shuffled < <(printf '%s\0' "${images[@]}" | shuf -z -n1)
+selected="${shuffled[0]:-}"
+[[ -n "$selected" ]] || exit 1
+
+exec "$SCRIPT_DIR/wallpaper-set" "$selected"

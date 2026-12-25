@@ -1,0 +1,55 @@
+---
+version: 51.0-3
+pkgbase:
+  name: atelier-xdg-desktop-portal-gnome
+  pkgdesc: Backend implementation for xdg-desktop-portal for the GNOME desktop environment
+  pkgver: 51.0
+  pkgrel: 3
+  url: https://gitlab.gnome.org/GNOME/xdg-desktop-portal-gnome
+  arch:
+    - x86_64
+  license:
+    - LGPL-2.1-or-later
+  makedepends:
+    - git
+    - glib2-devel
+    - meson
+  depends:
+    - cairo
+    - dconf
+    - fontconfig
+    - gdk-pixbuf2
+    - glib2
+    - glibc
+    - gnome-desktop-4
+    - graphene
+    - gtk4
+    - libadwaita
+    - libgcc
+    - libx11
+    - wayland
+    - xdg-desktop-portal
+    - xdg-desktop-portal-gtk
+  optdepends:
+    - 'papers: Print previews'
+  provides:
+    - xdg-desktop-portal-gnome=51.0
+    - xdg-desktop-portal-impl
+  conflicts:
+    - xdg-desktop-portal-gnome
+  replaces:
+    - xdg-desktop-portal-gnome
+  source:
+    - git+https://gitlab.gnome.org/GNOME/xdg-desktop-portal-gnome.git?signed#tag=51.0
+    - git+https://gitlab.gnome.org/GNOME/libgxdp.git#commit=df896e3412b749947bc6f62a91a1aac8e6b6d19b
+    - 0001-disable-nautilus-file-chooser.patch
+  validpgpkeys:
+    - 8307C0A224BABDA1BABD0EB9A6EEEC9E0136164A
+    - 9038F70CA72FAC9D10C6327B89AFE307C861D158
+  b2sums:
+    - e741415df2143c413def3e1f4e4821258ed541d84537f8cd2d462a3003580f8d3a80b617bcc441ea77371254a132fbbbae0ae97e1777cf8de0c2a770327c640d
+    - f5bd238c316a55784f97b1b7c8b498d3dfa727375cf8a1bf61f4771e306232b36752df8f61edb8d8c5da7c5e1a7acd8c0e85a53725af56e9b18b8dd1a6f284e0
+    - 5981d8a26f0c0e19fa8f26bf1e6b9391849bf17f41ae45608e5d4679f07950f992183487f5a01172ce94838de8d237ae76ba5a620b7e9a43e43b4a593ed695c1
+pkgname:
+  - name: atelier-xdg-desktop-portal-gnome
+# generated with artixpkg 0.40.1-1-any

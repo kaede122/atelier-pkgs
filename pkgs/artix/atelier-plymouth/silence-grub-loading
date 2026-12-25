@@ -1,0 +1,195 @@
+#!/bin/sh
+set -eu
+
+GRUB_LINUX_SCRIPT=${ATELIER_GRUB_LINUX_SCRIPT:-/etc/grub.d/10_linux}
+GRUB_CFG=${ATELIER_GRUB_CFG:-/boot/grub/grub.cfg}
+BACKUP_ROOT=${ATELIER_BACKUP_ROOT:-/var/backups/atelier-plymouth/grub}
+ORIGINAL_SCRIPT=${ATELIER_GRUB_ORIGINAL:-/var/lib/atelier-plymouth/grub/10_linux.original}
+WRAPPER_MARKER='ATELIER_GRUB_FILTER_WRAPPER=1'
+
+say() { printf '%s\n' "$*"; }
+die() { say "ERROR: $*" >&2; exit 1; }
+
+usage() {
+    cat <<USAGE
+Usage:
+  $0                 Install a compatibility wrapper and rebuild grub.cfg.
+  $0 --check         Check wrapper state and generated GRUB messages.
+  $0 --restore FILE  Restore a saved original 10_linux generator and rebuild.
+
+The wrapper runs the original Artix/GRUB generator unchanged, then filters
+only generated echo commands for "Loading Linux ..." and
+"Loading initial ramdisk ...". It does not rely on a specific source-code
+layout in /etc/grub.d/10_linux.
+
+Set ATELIER_GRUB_SHOW_LOADING=1 when running grub-mkconfig to show messages
+again temporarily (the original generator output is passed through).
+
+Environment overrides for testing:
+  ATELIER_GRUB_LINUX_SCRIPT  Path to the grub.d/10_linux generator.
+  ATELIER_GRUB_CFG           Generated GRUB config path.
+  ATELIER_BACKUP_ROOT        Backup directory.
+  ATELIER_GRUB_ORIGINAL      Stable location for the untouched generator.
+USAGE
+}
+
+if [ "$(id -u)" -ne 0 ]; then
+    if command -v sudo >/dev/null 2>&1; then
+        exec sudo "$0" "$@"
+    elif command -v doas >/dev/null 2>&1; then
+        exec doas "$0" "$@"
+    else
+        die "run as root (sudo or doas not found)."
+    fi
+fi
+
+[ -f "$GRUB_LINUX_SCRIPT" ] || die "GRUB generator not found: $GRUB_LINUX_SCRIPT"
+[ -d "$(dirname "$GRUB_CFG")" ] || die "GRUB output directory is missing: $(dirname "$GRUB_CFG")"
+command -v grub-mkconfig >/dev/null 2>&1 || die "grub-mkconfig is not installed."
+
+is_wrapper() {
+    grep -Fq "$WRAPPER_MARKER" "$GRUB_LINUX_SCRIPT" 2>/dev/null
+}
+
+count_loading_echoes() {
+    file=$1
+    [ -f "$file" ] || { printf '0\n'; return; }
+    grep -Eic "^[[:space:]]*echo[[:space:]]+['\"]Loading (Linux|initial ramdisk)([[:space:]]|['\"])" "$file" || true
+}
+
+show_status() {
+    if is_wrapper; then
+        say "GRUB generator wrapper: installed"
+    else
+        say "GRUB generator wrapper: not installed"
+    fi
+    if [ -x "$ORIGINAL_SCRIPT" ]; then
+        say "Original generator backup: $ORIGINAL_SCRIPT"
+    else
+        say "Original generator backup: missing"
+    fi
+    messages=$(count_loading_echoes "$GRUB_CFG")
+    say "Generated loading-message echo commands: $messages"
+    if is_wrapper && [ -x "$ORIGINAL_SCRIPT" ] && [ "$messages" -eq 0 ]; then
+        say "Atelier GRUB quieting: active"
+        return 0
+    fi
+    say "Atelier GRUB quieting: not fully active"
+    return 1
+}
+
+regenerate() {
+    expected_silent=${1:-1}
+    temp_cfg=$(mktemp "$(dirname "$GRUB_CFG")/.grub.cfg.atelier.XXXXXX")
+    if ! grub-mkconfig -o "$temp_cfg"; then
+        rm -f "$temp_cfg"
+        say "ERROR: grub-mkconfig failed; the current generated GRUB config was left untouched." >&2
+        return 1
+    fi
+    if ! grep -q 'menuentry ' "$temp_cfg"; then
+        rm -f "$temp_cfg"
+        say "ERROR: generated GRUB config contains no menuentry; refusing to replace the current config." >&2
+        return 1
+    fi
+    messages=$(count_loading_echoes "$temp_cfg")
+    if [ "$expected_silent" -eq 1 ] && [ "$messages" -ne 0 ]; then
+        rm -f "$temp_cfg"
+        say "ERROR: generated GRUB config still contains $messages loading-message echo command(s); current config was left untouched." >&2
+        return 1
+    fi
+    if [ -e "$GRUB_CFG" ]; then
+        install -d -m 0700 "$BACKUP_ROOT"
+        cfg_backup="$BACKUP_ROOT/$(date +%Y%m%d-%H%M%S)-grub.cfg"
+        cp -a "$GRUB_CFG" "$cfg_backup"
+        say "Previous grub.cfg backed up to: $cfg_backup"
+        chmod --reference="$GRUB_CFG" "$temp_cfg"
+        chown --reference="$GRUB_CFG" "$temp_cfg" 2>/dev/null || true
+    else
+        chmod 0600 "$temp_cfg"
+    fi
+    mv -f "$temp_cfg" "$GRUB_CFG"
+    say "Updated GRUB config: $GRUB_CFG"
+    say "Generated loading-message echo commands: $messages"
+}
+
+case "${1:-}" in
+    -h|--help|help)
+        usage
+        exit 0
+        ;;
+    --check)
+        [ "$#" -eq 1 ] || { usage >&2; exit 2; }
+        show_status
+        exit $?
+        ;;
+    --restore)
+        [ "$#" -eq 2 ] || { usage >&2; exit 2; }
+        [ -f "$2" ] || die "backup file not found: $2"
+        cp -a "$2" "$GRUB_LINUX_SCRIPT"
+        rm -f "$ORIGINAL_SCRIPT"
+        say "Restored original GRUB generator from: $2"
+        regenerate 0
+        exit 0
+        ;;
+    "") ;;
+    *) usage >&2; exit 2 ;;
+esac
+
+if is_wrapper; then
+    [ -x "$ORIGINAL_SCRIPT" ] || die "wrapper exists but original generator is missing: $ORIGINAL_SCRIPT"
+    say "Atelier GRUB filtering wrapper is already installed."
+    regenerate 1
+    show_status
+    exit $?
+fi
+
+[ ! -e "$ORIGINAL_SCRIPT" ] || die "an original-generator backup already exists at $ORIGINAL_SCRIPT but the active generator is not the Atelier wrapper; inspect it before proceeding."
+
+install -d -m 0700 "$BACKUP_ROOT" "$(dirname "$ORIGINAL_SCRIPT")"
+STAMP=$(date +%Y%m%d-%H%M%S)
+SNAPSHOT="$BACKUP_ROOT/$STAMP-10_linux.original"
+cp -a "$GRUB_LINUX_SCRIPT" "$SNAPSHOT"
+cp -a "$GRUB_LINUX_SCRIPT" "$ORIGINAL_SCRIPT"
+say "Original generator snapshot: $SNAPSHOT"
+say "Stable original generator: $ORIGINAL_SCRIPT"
+
+TEMP_SCRIPT=$(mktemp "$(dirname "$GRUB_LINUX_SCRIPT")/.10_linux.atelier.XXXXXX")
+cat > "$TEMP_SCRIPT" <<WRAPPER
+#!/bin/sh
+# $WRAPPER_MARKER
+set -eu
+ORIGINAL_SCRIPT='$ORIGINAL_SCRIPT'
+[ -x "\$ORIGINAL_SCRIPT" ] || { echo "Atelier GRUB wrapper: original generator missing: \$ORIGINAL_SCRIPT" >&2; exit 1; }
+TMP_OUTPUT=\$(mktemp "\${TMPDIR:-/tmp}/atelier-10-linux.XXXXXX")
+cleanup() { rm -f "\$TMP_OUTPUT"; }
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+if ! "\$ORIGINAL_SCRIPT" "\$@" > "\$TMP_OUTPUT"; then
+    cat "\$TMP_OUTPUT"
+    exit 1
+fi
+if [ "\${ATELIER_GRUB_SHOW_LOADING:-0}" = 1 ]; then
+    cat "\$TMP_OUTPUT"
+else
+    awk '
+        /^[[:space:]]*echo[[:space:]]+["\\047]Loading Linux([[:space:]]|["\\047])/ { next }
+        /^[[:space:]]*echo[[:space:]]+["\\047]Loading initial ramdisk([[:space:]]|["\\047])/ { next }
+        { print }
+    ' "\$TMP_OUTPUT"
+fi
+WRAPPER
+chmod --reference="$GRUB_LINUX_SCRIPT" "$TEMP_SCRIPT"
+chown --reference="$GRUB_LINUX_SCRIPT" "$TEMP_SCRIPT" 2>/dev/null || true
+mv -f "$TEMP_SCRIPT" "$GRUB_LINUX_SCRIPT"
+
+if ! regenerate 1; then
+    cp -a "$SNAPSHOT" "$GRUB_LINUX_SCRIPT"
+    rm -f "$ORIGINAL_SCRIPT"
+    say "Restored original generator because the filtered GRUB configuration failed validation." >&2
+    exit 1
+fi
+
+say "GRUB loading messages are now filtered from generated Linux entries."
+say "The original generator is preserved and can be restored with:"
+say "  $0 --restore $SNAPSHOT"
+say "Re-run this helper after GRUB package updates if the generator is replaced."

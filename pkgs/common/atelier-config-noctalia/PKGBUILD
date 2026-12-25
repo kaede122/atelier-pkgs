@@ -1,0 +1,25 @@
+pkgname=atelier-config-noctalia
+pkgver=1.0.0
+pkgrel=2
+pkgdesc='Atelier template: universal Noctalia shell configuration'
+arch=('any')
+url='https://noctalia.dev'
+license=('custom')
+depends=('noctalia')
+source=(
+  'noctalia-settings.toml'
+  'noctalia-state.toml'
+)
+sha256sums=(
+  '1a971c696937caae552ba987e1a4a1b16d75acf61998d1045118edeff64604c1'
+  'ae58aa26e49f8d593f2050d04d68a7756bd2865766f46da53dd62f7afac695d6'
+)
+
+package() {
+    local dest="$pkgdir/usr/share/atelier/configs/noctalia"
+
+    install -Dm644 "$srcdir/noctalia-settings.toml" \
+      "$dest/.local/state/noctalia/settings.toml"
+    install -Dm644 "$srcdir/noctalia-state.toml" \
+      "$dest/.local/state/noctalia/state.toml"
+}

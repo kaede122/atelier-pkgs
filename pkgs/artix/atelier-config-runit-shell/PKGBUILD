@@ -1,0 +1,29 @@
+# Maintainer: Atelier Workstation contributors
+pkgname=atelier-config-runit-shell
+pkgver=1.0.0
+pkgrel=1
+pkgdesc='Atelier Runit service-control wrappers for Bash, Zsh, and Fish'
+arch=('any')
+url='https://github.com/AikoAii/nuroneko'
+license=('MIT')
+depends=('runit')
+optdepends=(
+  'bash: load runit.sh from the Atelier shell.d hook'
+  'fish: load runit.fish from the Atelier fish.d hook'
+  'sudo: privilege escalation used by systemctl and journalctl wrappers'
+  'zsh: load runit.sh from the Atelier shell.d hook'
+)
+source=(
+  'runit.sh'
+  'runit.fish'
+  'LICENSE'
+)
+sha256sums=('d4f55490ead5b3d5a8a687fc5fbf748896797d82b57a597aa96f6327f90f9b18'
+            'f50bb271a822a66ffc59cc8dc769900a95282110ec6a7f741a0e06462fec913f'
+            'ae648d90289d4a6c4858e3baa9961f498c690898ea99d31eb13a62c6aba8033d')
+
+package() {
+    install -Dm644 "$srcdir/runit.sh" "$pkgdir/usr/share/atelier/shell.d/90-runit.sh"
+    install -Dm644 "$srcdir/runit.fish" "$pkgdir/usr/share/atelier/fish.d/90-runit.fish"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

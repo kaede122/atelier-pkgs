@@ -1,0 +1,61 @@
+#!/bin/sh
+set -eu
+
+usage() {
+    cat >&2 <<USAGE
+Usage: $0 [prompt]
+
+Runs a short interactive Atelier Plymouth splash test without a progress bar.
+Use 'prompt' to additionally test password and question dialogs.
+USAGE
+    exit 2
+}
+
+case "${1:-}" in
+    -h|--help|help) usage ;;
+    ""|prompt) ;;
+    *) usage ;;
+esac
+
+if [ "$(id -u)" -ne 0 ]; then
+    if command -v sudo >/dev/null 2>&1; then
+        exec sudo "$0" "$@"
+    elif command -v doas >/dev/null 2>&1; then
+        exec doas "$0" "$@"
+    else
+        echo "ERROR: run as root (sudo or doas not found)." >&2
+        exit 1
+    fi
+fi
+
+command -v plymouth >/dev/null 2>&1 || { echo "ERROR: plymouth command not found; install package 'plymouth'." >&2; exit 1; }
+command -v plymouthd >/dev/null 2>&1 || { echo "ERROR: plymouthd command not found; install package 'plymouth'." >&2; exit 1; }
+
+STARTED_HERE=0
+if plymouth --ping >/dev/null 2>&1; then
+    echo "Using the already-running Plymouth daemon; it will not be terminated by this test."
+else
+    echo "Starting a temporary Plymouth daemon..."
+    plymouthd --mode=boot
+    STARTED_HERE=1
+fi
+
+cleanup() {
+    if [ "$STARTED_HERE" -eq 1 ]; then
+        plymouth quit >/dev/null 2>&1 || true
+    else
+        plymouth hide-splash >/dev/null 2>&1 || true
+    fi
+}
+trap cleanup EXIT HUP INT TERM
+
+set -x
+plymouth --show-splash
+sleep 1
+plymouth display-message --text="Atelier Plymouth preview"
+if [ "${1:-}" = "prompt" ]; then
+    plymouth ask-for-password --prompt="Atelier test passphrase"
+    plymouth ask-question --command=cat --prompt="Say a few words"
+fi
+sleep 5
+set +x

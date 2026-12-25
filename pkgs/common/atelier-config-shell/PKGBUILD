@@ -1,0 +1,40 @@
+pkgname=atelier-config-shell
+pkgver=1.1.1
+pkgrel=5
+pkgdesc='Atelier template: Bash, tmux, and Xprofile shell layer (Nuroneko)'
+arch=('any')
+url='https://github.com/AikoAii/nuroneko'
+license=('MIT')
+depends=('bash')
+optdepends=(
+  'dbus: dbus-launch session bootstrap in .xprofile'
+  'fastfetch: fastfetch profile routing in .bashrc'
+  'neofetch: neo/neofetch crest commands for Kitty/Ghostty in .bashrc'
+  'tmux: tmux configuration'
+)
+source=(
+  '.bash_logout'
+  '.bash_profile'
+  '.bashrc'
+  '.face'
+  '.tmux.conf'
+  '.xprofile'
+  'LICENSE'
+)
+sha256sums=('4330edf340394d0dae50afb04ac2a621f106fe67fb634ec81c4bfb98be2a1eb5'
+            'cdd013c61e77d5e97562dc7bfd5467d6201b80d4b58b540a561e4dd5b88d2704'
+            '563057600e3525b2d2019cb279335260c6969e7164a1e639a6e0c5f80b655082'
+            '3b12255dcc074d6daabc20658a4f2384c87afc8d656a893f24a9d00bd3e00554'
+            '10c4a60dd90ffe37cecac4ec4fbf7233328ca370b5e097da99f06b5f0bd9ae4d'
+            '51f0e2b0dc75ab2338c4cab3785f5b985f8e08d03972913f7caadb1cb16afad4'
+            'ae648d90289d4a6c4858e3baa9961f498c690898ea99d31eb13a62c6aba8033d')
+
+package() {
+    install -Dm644 "$srcdir/.bash_logout" "$pkgdir/usr/share/atelier/configs/shell/.bash_logout"
+    install -Dm644 "$srcdir/.bash_profile" "$pkgdir/usr/share/atelier/configs/shell/.bash_profile"
+    install -Dm644 "$srcdir/.bashrc" "$pkgdir/usr/share/atelier/configs/shell/.bashrc"
+    install -Dm644 "$srcdir/.face" "$pkgdir/usr/share/atelier/configs/shell/.face"
+    install -Dm644 "$srcdir/.tmux.conf" "$pkgdir/usr/share/atelier/configs/shell/.tmux.conf"
+    install -Dm644 "$srcdir/.xprofile" "$pkgdir/usr/share/atelier/configs/shell/.xprofile"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/atelier-config-shell/LICENSE"
+}

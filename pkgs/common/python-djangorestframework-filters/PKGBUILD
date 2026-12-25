@@ -1,0 +1,50 @@
+# Maintainer: Atelier Workstation <atelier@localhost>
+# Not present in AUR; packaged from the PyPI sdist for LAVA server dependency
+# closure (djangorestframework-filters 1.0.0.dev2).
+pkgname=python-djangorestframework-filters
+_name=djangorestframework-filters
+pkgver=1.0.0.dev2
+pkgrel=1
+pkgdesc="Better filtering for Django REST Framework"
+arch=('any')
+url="https://github.com/philipn/django-rest-framework-filters"
+license=('MIT')
+depends=(
+  'python'
+  'python-django-filter'
+  'python-django-rest-framework'
+)
+makedepends=(
+  'python-build'
+  'python-installer'
+  'python-setuptools'
+  'python-wheel'
+)
+options=('!strip')
+source=("${_name}-${pkgver}.tar.gz::https://files.pythonhosted.org/packages/2f/ca/48febcd71a00685435b4780a498c169bb08f0a71f83b56bfd147de3513d8/djangorestframework-filters-${pkgver}.tar.gz")
+sha256sums=('ef84527e3427434d54228825b53a35098c8633c1e77b71d06b79597b749ea3f2')
+
+build() {
+  cd "$srcdir/${_name}-${pkgver}"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "$srcdir/${_name}-${pkgver}"
+  PYTHONPATH="$PWD" python - <<'PY'
+import django
+from django.conf import settings
+settings.configure(
+    INSTALLED_APPS=["django_filters", "rest_framework", "rest_framework_filters"],
+    DATABASES={},
+)
+django.setup()
+import rest_framework_filters
+PY
+}
+
+package() {
+  cd "$srcdir/${_name}-${pkgver}"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

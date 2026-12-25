@@ -1,0 +1,17 @@
+pkgbase = python-setuptools-protobuf
+	pkgdesc = Plugin for setuptools that adds support for compiling protobuf files
+	pkgver = 0.1.13
+	pkgrel = 2
+	url = https://github.com/jelmer/setuptools-protobuf
+	arch = any
+	license = Apache-2.0
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-wheel
+	depends = python
+	depends = python-setuptools
+	options = !strip
+	source = setuptools-protobuf-0.1.13.tar.gz::https://github.com/jelmer/setuptools-protobuf/archive/refs/tags/v0.1.13.tar.gz
+	sha256sums = 25fe7d933fe07fa4327efb5e3b5d42ccece1917bc4aa0946b6332cf7ad35ee1c
+
+pkgname = python-setuptools-protobuf

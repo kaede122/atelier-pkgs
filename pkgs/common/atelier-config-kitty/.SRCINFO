@@ -1,0 +1,17 @@
+pkgbase = atelier-config-kitty
+	pkgdesc = Atelier template: Kitty terminal configuration and theme (Nuroneko)
+	pkgver = 1.1.1
+	pkgrel = 2
+	url = https://github.com/AikoAii/nuroneko
+	arch = any
+	license = MIT
+	source = icon.icns
+	source = kitty.conf
+	source = aiko.conf
+	source = LICENSE
+	sha256sums = 317a8ec2c9a457e817f92e967882836f543dce74b260cfda47a3ed298fb2e5c8
+	sha256sums = 951c18052f53bce97e119fd4eee52368b4ba304b48e595499c20bfdca05a3200
+	sha256sums = 364e99aa81c43032faba0c15d94da9592e0275531ccb52959083ed7c3f176f4b
+	sha256sums = ae648d90289d4a6c4858e3baa9961f498c690898ea99d31eb13a62c6aba8033d
+
+pkgname = atelier-config-kitty

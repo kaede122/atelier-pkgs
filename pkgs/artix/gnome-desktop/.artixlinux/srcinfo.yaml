@@ -1,0 +1,95 @@
+---
+version: 1:51.0-2
+pkgbase:
+  name: gnome-desktop
+  pkgdesc: Provides API shared by several apps on the GNOME desktop
+  pkgver: 51.0
+  pkgrel: 2
+  epoch: 1
+  url: https://gitlab.gnome.org/GNOME/gnome-desktop
+  arch:
+    - x86_64
+  license:
+    - GPL-2.0-or-later
+    - LGPL-2.0-or-later
+  checkdepends:
+    - xorg-server-xvfb
+  makedepends:
+    - git
+    - glib2-devel
+    - gobject-introspection
+    - gtk-doc
+    - gtk3
+    - gtk4
+    - itstool
+    - meson
+    - elogind
+    - yelp-tools
+  depends:
+    - bubblewrap
+    - cairo
+    - gdk-pixbuf2
+    - glib2
+    - glibc
+    - gsettings-desktop-schemas
+    - iso-codes
+    - libgcc
+    - libseccomp
+    - libelogind
+    - libxkbcommon
+    - xkeyboard-config
+  source:
+    - git+https://gitlab.gnome.org/GNOME/gnome-desktop.git#tag=51.0
+    - git+https://github.com/nayuki/QR-Code-generator.git#commit=8329a7108fc22be3e1eec0a9f9318978579e3621
+  b2sums:
+    - 020fdca37b46b9ead69bbabd118247ae572f3741630c06545423df29cca936323c08ee158baf58b0288d7ee613c84736f3f80aff69004935529c5b6713a3fda5
+    - 6edb307fd99bf028177423b6c58925a276139b0f1f44d61026a9d59d0007984564eb187a8f5d612ba3d53f94b8b48eb5b5015eadb9d0b1f50554bdad1ef386a1
+pkgname:
+  - name: gnome-desktop-common
+    pkgdesc: Provides API shared by several apps on the GNOME desktop (common files)
+    depends: []
+  - name: gnome-desktop
+    pkgdesc: Provides API shared by several apps on the GNOME desktop using GTK 3
+    depends:
+      - bubblewrap
+      - cairo
+      - gdk-pixbuf2
+      - glib2
+      - glibc
+      - gsettings-desktop-schemas
+      - iso-codes
+      - libgcc
+      - libseccomp
+      - libelogind
+      - libxkbcommon
+      - xkeyboard-config
+      - gnome-desktop-common=1:51.0-2
+      - gtk3
+    provides:
+      - libgnome-desktop-3.so
+  - name: gnome-desktop-4
+    pkgdesc: Provides API shared by several apps on the GNOME desktop using GTK 4
+    depends:
+      - bubblewrap
+      - cairo
+      - gdk-pixbuf2
+      - glib2
+      - glibc
+      - gsettings-desktop-schemas
+      - iso-codes
+      - libgcc
+      - libseccomp
+      - libelogind
+      - libxkbcommon
+      - xkeyboard-config
+      - gnome-desktop-common=1:51.0-2
+      - gtk4
+    provides:
+      - libgnome-bg-4.so
+      - libgnome-desktop-4.so
+      - libgnome-qr-4.so
+      - libgnome-qr-gtk-4.so
+  - name: gnome-desktop-docs
+    pkgdesc: Provides API shared by several apps on the GNOME desktop (documentation)
+    depends: []
+# generated with artixpkg (Atelier local metadata)

@@ -1,0 +1,72 @@
+# Maintainer: Atelier Workstation <atelier@localhost>
+pkgname=buildroot
+pkgver=2026.11
+pkgrel=1
+pkgdesc="Simple, efficient and easy-to-use tool to generate embedded Linux systems through cross-compilation"
+arch=('any')
+url="https://buildroot.org"
+license=('GPL-2.0-or-later')
+depends=(
+  'bash'
+  'bc'
+  'binutils'
+  'bzip2'
+  'cpio'
+  'coreutils'
+  'diffutils'
+  'file'
+  'findutils'
+  'gawk'
+  'gcc'
+  'glibc'
+  'gzip'
+  'make'
+  'patch'
+  'perl'
+  'rsync'
+  'sed'
+  'tar'
+  'unzip'
+  'wget'
+  'which'
+)
+optdepends=(
+  'python: Python-based Buildroot utilities and packages'
+  'ncurses: menuconfig configuration interface'
+  'qt5-base: xconfig configuration interface'
+  'glib2: gconfig configuration interface'
+  'gtk2: gconfig configuration interface (BlackArch)'
+  'libglade: gconfig configuration interface (BlackArch)'
+  'graphviz: graph-depends target'
+  'python-matplotlib: graph-build target'
+  'python-aiohttp: pkg-stats target'
+  'asciidoc: documentation build'
+  'w3m: documentation build'
+  'dblatex: PDF documentation build'
+  'git: git source fetching'
+  'mercurial: mercurial source fetching'
+  'subversion: subversion source fetching'
+  'cvs: cvs source fetching'
+  'curl: curl source fetching'
+  'xz: host xzcat for xz-compressed sources (otherwise Buildroot builds host-xz)'
+  'zstd: host zstdcat for zstd-compressed sources (otherwise Buildroot builds host-zstd)'
+  'openssh: scp/sftp source fetching'
+  'jdk-openjdk: Java classpath builds'
+)
+options=('!strip' '!debug')
+source=(
+  "buildroot-$pkgver.tar.xz::https://buildroot.org/downloads/buildroot-$pkgver.tar.xz"
+  "buildroot-wrapper.sh"
+)
+sha256sums=(
+  '55ca95e9c864403ebd87e346110a68d8c079644e9922cd886872674e4797d616'
+  '45dd4b4fd9a7174531589a5e2fddf67ab6ef1dc931215b99d289af161ddf0e42'
+)
+
+package() {
+  cd "$srcdir/buildroot-$pkgver"
+  install -d "$pkgdir/usr/share/buildroot"
+  cp -a . "$pkgdir/usr/share/buildroot/"
+  install -Dm755 "$srcdir/buildroot-wrapper.sh" "$pkgdir/usr/bin/buildroot"
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}

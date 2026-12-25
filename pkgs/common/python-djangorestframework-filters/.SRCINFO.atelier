@@ -1,0 +1,19 @@
+pkgbase = python-djangorestframework-filters
+	pkgdesc = Better filtering for Django REST Framework
+	pkgver = 1.0.0.dev2
+	pkgrel = 1
+	url = https://github.com/philipn/django-rest-framework-filters
+	arch = any
+	license = MIT
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-setuptools
+	makedepends = python-wheel
+	depends = python
+	depends = python-django-filter
+	depends = python-django-rest-framework
+	options = !strip
+	source = djangorestframework-filters-1.0.0.dev2.tar.gz::https://files.pythonhosted.org/packages/2f/ca/48febcd71a00685435b4780a498c169bb08f0a71f83b56bfd147de3513d8/djangorestframework-filters-1.0.0.dev2.tar.gz
+	sha256sums = ef84527e3427434d54228825b53a35098c8633c1e77b71d06b79597b749ea3f2
+
+pkgname = python-djangorestframework-filters

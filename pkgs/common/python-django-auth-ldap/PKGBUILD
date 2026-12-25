@@ -1,0 +1,44 @@
+# Maintainer: Atelier Workstation <atelier@localhost>
+# Based on AUR python-django-auth-ldap 5.3.0-1 (Michał Wojdyła), adapted for
+# Atelier: local source archive, SPDX license, license installation and
+# explicit setuptools build dependency. Not listed in Arch repositories.
+pkgname=python-django-auth-ldap
+_pkgname=django-auth-ldap
+pkgver=5.3.0
+pkgrel=2
+pkgdesc="Django LDAP authentication backend"
+arch=('any')
+url="https://github.com/django-auth-ldap/django-auth-ldap"
+license=('BSD-2-Clause')
+depends=(
+  'python'
+  'python-django'
+  'python-ldap'
+)
+makedepends=(
+  'python-build'
+  'python-installer'
+  'python-setuptools'
+  'python-setuptools-scm'
+  'python-wheel'
+)
+options=('!strip')
+source=("${_pkgname}-${pkgver}.tar.gz::https://github.com/django-auth-ldap/django-auth-ldap/archive/refs/tags/${pkgver}.tar.gz")
+sha256sums=('e0dd4138db639371787b2a51a346105fd6ba0dbdf50eb48ec3be36547fa58e8e')
+
+build() {
+  cd "$srcdir/${_pkgname}-${pkgver}"
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "$srcdir/${_pkgname}-${pkgver}"
+  PYTHONPATH="$PWD" python -c "import django_auth_ldap"
+}
+
+package() {
+  cd "$srcdir/${_pkgname}-${pkgver}"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

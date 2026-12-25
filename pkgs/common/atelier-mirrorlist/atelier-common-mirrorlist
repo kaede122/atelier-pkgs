@@ -1,0 +1,4 @@
+############### Atelier Common Mirrorlist ###############
+
+## Atelier Common (SourceForge)
+Server = https://downloads.sourceforge.net/project/atelier-repository/common/$arch

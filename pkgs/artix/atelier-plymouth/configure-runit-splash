@@ -1,0 +1,84 @@
+#!/bin/sh
+set -eu
+
+BACKUP_ROOT=${ATELIER_RUNIT_BACKUP_ROOT:-/var/backups/atelier-plymouth/runit}
+SERVICE_ROOT=${ATELIER_RUNIT_SERVICE_ROOT:-/run/runit/service}
+RUNLEVEL_ROOT=${ATELIER_RUNIT_RUNLEVEL_ROOT:-/etc/runit/runsvdir}
+
+say() { printf '%s\n' "$*"; }
+die() { say "ERROR: $*" >&2; exit 1; }
+
+usage() {
+    cat <<USAGE
+Usage: $0 disable|restore|status
+
+  disable  Disable only agetty-tty1 in the active runit runlevel.
+           A copy of its service symlink is kept under $BACKUP_ROOT.
+  restore  Restore agetty-tty1 in the active runlevel.
+  status   Show whether agetty-tty1 is enabled in the active runlevel.
+
+TTY2 through TTY6 are never modified.
+USAGE
+}
+
+if [ "$(id -u)" -ne 0 ]; then
+    if command -v sudo >/dev/null 2>&1; then
+        exec sudo "$0" "$@"
+    elif command -v doas >/dev/null 2>&1; then
+        exec doas "$0" "$@"
+    else
+        die "run as root (sudo or doas not found)."
+    fi
+fi
+
+[ "$#" -eq 1 ] || { usage >&2; exit 2; }
+ACTIVE_DIR=$(readlink -f "$SERVICE_ROOT" 2>/dev/null || true)
+[ -n "$ACTIVE_DIR" ] && [ -d "$ACTIVE_DIR" ] || die "cannot resolve active runit service directory: $SERVICE_ROOT"
+case "$ACTIVE_DIR" in
+    "$RUNLEVEL_ROOT"/*) ;;
+    *) die "active service directory is outside $RUNLEVEL_ROOT: $ACTIVE_DIR" ;;
+esac
+
+ENTRY="$ACTIVE_DIR/agetty-tty1"
+EXPECTED_TARGET=${ATELIER_RUNIT_GETTY_SERVICE:-/etc/runit/sv/agetty-tty1}
+
+case "$1" in
+    status)
+        if [ -L "$ENTRY" ]; then
+            say "agetty-tty1 is enabled: $(readlink "$ENTRY")"
+        elif [ -e "$ENTRY" ]; then
+            say "agetty-tty1 exists but is not a symlink; leaving it untouched."
+            exit 1
+        else
+            say "agetty-tty1 is disabled in runlevel $(basename "$ACTIVE_DIR")."
+        fi
+        ;;
+    disable)
+        if [ ! -e "$ENTRY" ] && [ ! -L "$ENTRY" ]; then
+            say "agetty-tty1 is already disabled in runlevel $(basename "$ACTIVE_DIR")."
+            exit 0
+        fi
+        [ -L "$ENTRY" ] || die "$ENTRY is not a symlink; refusing to remove it."
+        ACTUAL_TARGET=$(readlink -f "$ENTRY" 2>/dev/null || true)
+        [ "$ACTUAL_TARGET" = "$EXPECTED_TARGET" ] || die "$ENTRY points to '$ACTUAL_TARGET', not '$EXPECTED_TARGET'; refusing to change it."
+        STAMP=$(date +%Y%m%d-%H%M%S)
+        BACKUP_DIR="$BACKUP_ROOT/$(basename "$ACTIVE_DIR")-$STAMP"
+        install -d -m 0700 "$BACKUP_DIR"
+        cp -a "$ENTRY" "$BACKUP_DIR/agetty-tty1"
+        printf '%s\n' "$ACTIVE_DIR" > "$BACKUP_DIR/active-runlevel"
+        rm -- "$ENTRY"
+        say "Disabled agetty-tty1 in $ACTIVE_DIR."
+        say "Backup: $BACKUP_DIR/agetty-tty1"
+        say "TTY2 through TTY6 were left unchanged."
+        ;;
+    restore)
+        if [ -e "$ENTRY" ] || [ -L "$ENTRY" ]; then
+            say "agetty-tty1 is already present; leaving it unchanged."
+            exit 0
+        fi
+        ln -s "$EXPECTED_TARGET" "$ENTRY"
+        say "Restored agetty-tty1 in $ACTIVE_DIR."
+        say "runit will discover the service symlink and start its supervisor."
+        ;;
+    *) usage >&2; exit 2 ;;
+esac

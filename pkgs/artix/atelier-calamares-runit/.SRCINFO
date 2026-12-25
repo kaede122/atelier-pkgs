@@ -1,0 +1,20 @@
+pkgbase = atelier-calamares-runit
+	pkgdesc = Atelier Calamares integration for Artix Linux with Runit
+	pkgver = 0.1.0
+	pkgrel = 1
+	arch = any
+	license = GPL-3.0-or-later
+	depends = calamares
+	depends = python
+	conflicts = calamares-extensions
+	replaces = calamares-extensions
+	source = main.py
+	source = module.desc
+	source = atelier-runit.conf
+	source = LICENSE
+	sha256sums = 51060e14aa51ea7a2c68ab7a80516c2d3f9ddf3db7ef6ff88bbeceb5bd3cdf94
+	sha256sums = a00150726bdcab850af46355cab8517182e9eb068b6caac028ca512cfeed24a8
+	sha256sums = d5ea49ef9bd15bc0638357b9bf98d748dd55ab2f405c3fae8b07c3234e99e305
+	sha256sums = 8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903
+
+pkgname = atelier-calamares-runit

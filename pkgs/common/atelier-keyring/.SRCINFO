@@ -1,0 +1,20 @@
+pkgbase = atelier-keyring
+	pkgdesc = Atelier package repository PGP keyring
+	pkgver = 20261224
+	pkgrel = 1
+	url = https://sourceforge.net/projects/atelier-repository/
+	install = atelier-keyring.install
+	arch = any
+	license = MIT
+	makedepends = gnupg
+	depends = pacman
+	source = atelier.gpg
+	source = atelier-trusted
+	source = atelier-revoked
+	source = LICENSE
+	sha256sums = c9e29ccd8ebc26d16a1d1143d1c1b0e834d13ba630b610195795b520c7b754a1
+	sha256sums = 399dcc457875f21a83980935478c0c486f2c5c1eeffb49208ecf4e18db7033d2
+	sha256sums = e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+	sha256sums = 83068b68324894ca409d21720d7292c65140db577245a95ffbfac783f5e5c877
+
+pkgname = atelier-keyring

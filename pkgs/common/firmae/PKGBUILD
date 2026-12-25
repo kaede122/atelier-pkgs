@@ -1,0 +1,56 @@
+# Maintainer: Atelier Workstation <atelier@localhost>
+pkgname=firmae
+pkgver=1.0
+pkgrel=1
+pkgdesc="FirmAE - fully automated firmware emulation and vulnerability analysis framework"
+arch=('x86_64')
+url="https://github.com/pr0v3rbs/FirmAE"
+license=('MIT')
+depends=(
+  'bash'
+  'coreutils'
+  'docker'
+  'grep'
+  'procps-ng'
+  'python'
+  'python-coloredlogs'
+  'python-psycopg2'
+)
+optdepends=(
+  'postgresql: database server required for native mode and host-side lookups'
+  'qemu-system-arm: ARM firmware emulation in native mode'
+  'qemu-system-mips: MIPS firmware emulation in native mode'
+  'qemu-system-x86: x86 firmware emulation in native mode'
+  'qemu-img: image inspection and conversion in native mode'
+  'fakeroot: native mode helper'
+  'wget: download native-mode binaries with --fetch-binaries'
+  'binwalk: firmware extraction helpers (BlackArch or extra)'
+  'bridge-utils: network bridge setup in native mode (BlackArch)'
+  'vlan: VLAN helpers in native mode (BlackArch)'
+  'net-tools: networking helpers in native mode'
+  'iproute2: networking helpers in native mode'
+  'iputils: ping used during network checks'
+  'tcpdump: packet capture in native mode'
+  'nmap: network scanning helpers'
+  'bc: arithmetic helpers in native mode'
+  'curl: HTTP checks and downloads in native mode'
+  'util-linux: losetup and loop device helpers'
+  'multipath-tools: kpartx for partition mapping in native mode'
+  'squashfs-tools: SquashFS extraction helpers'
+)
+options=('!strip')
+source=(
+  "FirmAE-v$pkgver.tar.gz::https://github.com/pr0v3rbs/FirmAE/archive/refs/tags/v$pkgver.tar.gz"
+  "firmae-wrapper.sh"
+)
+sha256sums=(
+  'bb92c9a477a2fd1fe0793bddfdb5b7e99c993540bd22454052d570468b51c737'
+  'f6dad4e9b8942d91559aac285c6951304c9bc4c4cecc1ee7eeeaba05fc144776'
+)
+
+package() {
+  install -d "$pkgdir/opt/firmae"
+  cp -a "$srcdir/FirmAE-$pkgver/." "$pkgdir/opt/firmae/"
+  install -Dm755 "$srcdir/firmae-wrapper.sh" "$pkgdir/usr/bin/firmae"
+  install -Dm644 "$srcdir/FirmAE-$pkgver/LICENSE.txt" "$pkgdir/usr/share/licenses/$pkgname/LICENSE.txt"
+}

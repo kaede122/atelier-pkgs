@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+
+set -Eeuo pipefail
+
+PICTURES_DIR="${XDG_PICTURES_DIR:-$HOME/Pictures}"
+WALL_DIR="$PICTURES_DIR/atelier-wallpaper-packs"
+CURRENT="$WALL_DIR/.current"
+CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
+CACHE_DIR="$CACHE_HOME/rofi/wallpapers"
+THEME="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/themes/selecting.rasi"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
+THUMB_WIDTH=640
+THUMB_HEIGHT=360
+THUMB_QUALITY=82
+
+log() {
+    printf '[wallpaper-select] %s\n' "$*" >&2
+}
+
+collect_images() {
+    local dir="$1"
+    [[ -d "$dir" ]] || return 0
+    find "$dir" -mindepth 1 -name '.*' -prune -o -type f \
+        \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.gif' \) \
+        -print0 2>/dev/null | sort -z
+}
+
+for bin in rofi magick stat sha256sum find sort cut; do
+    if ! command -v "$bin" >/dev/null 2>&1; then
+        log "Required command not found: $bin"
+        exit 127
+    fi
+done
+
+FALLBACK_WALL_DIR="/usr/share/atelier/configs/wallpaper-packs/Pictures/atelier-wallpaper-packs"
+if [[ ! -d "$WALL_DIR" && ! -d "$FALLBACK_WALL_DIR" ]]; then
+    log "Wallpaper directory does not exist: $WALL_DIR"
+    exit 1
+fi
+
+if [[ ! -x "$SCRIPT_DIR/wallpaper-set" ]]; then
+    log "wallpaper-set is missing or not executable: $SCRIPT_DIR/wallpaper-set"
+    exit 127
+fi
+
+mkdir -p -- "$CACHE_DIR"
+
+get_thumbnail() {
+    local img="$1"
+    local mtime hash thumb
+
+    mtime="$(stat -c '%Y' -- "$img")"
+    hash="$(printf '%s:%s' "$img" "$mtime" | sha256sum | cut -d' ' -f1)"
+    thumb="$CACHE_DIR/$hash.jpg"
+
+    if [[ ! -f "$thumb" ]]; then
+        magick "$img" \
+            -thumbnail "${THUMB_WIDTH}x${THUMB_HEIGHT}^" \
+            -gravity center \
+            -extent "${THUMB_WIDTH}x${THUMB_HEIGHT}" \
+            -quality "$THUMB_QUALITY" \
+            "$thumb"
+    fi
+
+    printf '%s\n' "$thumb"
+}
+
+mapfile -d '' images < <(collect_images "$WALL_DIR")
+if (( ${#images[@]} == 0 )); then
+    mapfile -d '' images < <(collect_images "$FALLBACK_WALL_DIR")
+fi
+
+if (( ${#images[@]} == 0 )); then
+    log "No wallpaper images found in $WALL_DIR or $FALLBACK_WALL_DIR"
+    exit 1
+fi
+
+rofi_args=(-dmenu -show-icons -i -p "Wallpaper")
+if [[ -f "$THEME" ]]; then
+    rofi_args+=(-theme "$THEME")
+fi
+
+selected=""
+set +e
+selected="$(
+    for img in "${images[@]}"; do
+        thumb="$(get_thumbnail "$img")" || exit 1
+        printf '%s\0icon\x1f%s\n' "$img" "$thumb"
+    done | rofi "${rofi_args[@]}"
+)"
+status=$?
+set -e
+
+# Rofi exit code 1 means the user closed/cancelled the menu.
+if (( status == 1 )) || [[ -z "$selected" ]]; then
+    exit 0
+elif (( status != 0 )); then
+    log "Rofi exited with status $status"
+    exit "$status"
+fi
+
+exec "$SCRIPT_DIR/wallpaper-set" "$selected"

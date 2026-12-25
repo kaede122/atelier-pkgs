@@ -1,0 +1,80 @@
+# Maintainer: Benjamin Stürz <benni@stuerz.xyz>
+
+pkgname=nextpnr
+pkgver=20261128_nextpnr_0.11.1_132_gb4faf934
+pkgrel=1
+epoch=1
+pkgdesc="nextpnr portable FPGA place and route tool - ice40, ecp5, nexus, and generic"
+arch=("x86_64")
+url="https://github.com/YosysHQ/nextpnr"
+license=("custom:ISC")
+groups=()
+options=("!strip")
+depends=(
+	"python"
+	"boost-libs"
+	"qt6-base"
+	"yosys"
+	"prjtrellis"
+	"prjtrellis-db"
+	# TODO: package non -nightly versions:
+	"icestorm-nightly" 
+	"prjoxide-nightly"
+)
+optdepends=()
+makedepends=("git" "gcc" "cmake" "ninja" "pkgconf" "gawk" "eigen" "boost")
+conflicts=(
+	"nextpnr-git"
+	"nextpnr-ecp5-nightly"
+	"nextpnr-ice40-nightly"
+	"nextpnr-nexus-nightly"
+	"nextpnr-generic-nightly"
+)
+replaces=()
+provides=(
+	"nextpnr-ecp5=${pkgver}"
+	"nextpnr-ice40=${pkgver}"
+	"nextpnr-nexus=${pkgver}"
+	"nextpnr-generic=${pkgver}"
+)
+source=(
+	"nextpnr::git+https://github.com/YosysHQ/nextpnr.git#commit=b4faf934"
+)
+sha256sums=('SKIP')
+
+prepare() {
+	cd "${srcdir}/nextpnr"
+	git submodule update --init --recursive
+    grep -Fqx 'X(FILTERIN)' "${srcdir}/nextpnr/ice40/constids.inc" || {
+        echo 'Pinned nextpnr source is incompatible with the staged IceStorm database: FILTERIN is missing.' >&2
+        return 1
+    }
+}
+
+build() {
+	mkdir -p "${srcdir}/nextpnr/build"
+	cd "${srcdir}/nextpnr/build"
+	cmake -G Ninja        \
+		-DARCH='generic;ice40;ecp5;nexus'      \
+		-DICESTORM_INSTALL_PREFIX="${ATELIER_AUR_DEPENDENCY_PREFIX:-/usr}" \
+		-DTRELLIS_INSTALL_PREFIX="${ATELIER_AUR_DEPENDENCY_PREFIX:-/usr}" \
+		-DOXIDE_INSTALL_PREFIX="${ATELIER_AUR_DEPENDENCY_PREFIX:-/usr}" \
+		-DBUILD_PYTHON=ON \
+		-DBUILD_GUI=ON    \
+		-DCMAKE_BUILD_TYPE=RelWithDebInfo \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DUSE_OPENMP=ON	\
+		..
+	ninja
+}
+
+package() {
+	cd "${srcdir}/nextpnr"
+
+	DESTDIR="${pkgdir}" ninja -C build install
+
+	install -Dm644 "${srcdir}/nextpnr/COPYING" "${pkgdir}/usr/share/licenses/nextpnr/COPYING"
+}
+
+# Added by Atelier: nextpnr 0.11.1 build dependencies.
+makedepends+=(qt6-tools)

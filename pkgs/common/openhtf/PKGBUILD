@@ -1,0 +1,82 @@
+# Maintainer: Atelier Workstation <atelier@localhost>
+pkgname=openhtf
+pkgver=1.6.3
+pkgrel=1
+pkgdesc="OpenHTF, the open hardware testing framework"
+arch=('any')
+url="https://github.com/google/openhtf"
+license=('Apache-2.0')
+depends=(
+  'python'
+  'python-attrs'
+  'python-colorama'
+  'python-google-auth'
+  'python-inflection'
+  'python-mutablerecords'
+  'python-protobuf'
+  'python-pyopenssl'
+  'python-requests'
+  'python-sockjs-tornado'
+  'python-tornado'
+  'python-typing_extensions'
+  'python-yaml'
+)
+makedepends=(
+  'protobuf'
+  'python-build'
+  'python-installer'
+  'python-setuptools'
+  'python-setuptools-protobuf'
+  'python-wheel'
+)
+optdepends=(
+  'python-libusb1: USB plug support (usb_plugs extra)'
+  'python-m2crypto: usb_plugs extra (BlackArch)'
+  'python-xlrd: update_units extra'
+  'python-pyserial: serial collection plug (serial_collection_plug extra)'
+  'python-pandas: examples extra'
+)
+options=('!strip')
+source=(
+  "openhtf-$pkgver.tar.gz::https://files.pythonhosted.org/packages/e7/db/3c5ac8f44186de624f98bc88d55d3863515ebf09840917000beee6e3421e/openhtf-${pkgver}.tar.gz"
+  "0001-relax-upstream-dependencies.patch"
+)
+sha256sums=(
+  '2e97241b3a5d4c674573a604e8dedf4bc6a287522f428c67eed23e0ba4373712'
+  '7aba52f2a08f81b34d0a0659b8510122c97c09004d2c7eaa57229edb35d38a2a'
+)
+
+prepare() {
+  cd "$srcdir/openhtf-$pkgver"
+  # Atelier: drop unused contextlib2 (not packaged in target repos) and relax
+  # the exact tornado==6.5.8 pin to the tornado available in the repositories.
+  # See packages/common/openhtf/README.md for the audit evidence.
+  patch -Np1 -i "$srcdir/0001-relax-upstream-dependencies.patch"
+}
+
+build() {
+  cd "$srcdir/openhtf-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "$srcdir/openhtf-$pkgver"
+  rm -rf "$srcdir/openhtf-check-wheel"
+  python -m zipfile -e dist/*.whl "$srcdir/openhtf-check-wheel"
+  # Run from the parent directory so the freshly extracted wheel, not the
+  # source checkout, is what Python imports.
+  cd "$srcdir"
+  PYTHONPATH="$srcdir/openhtf-check-wheel" python - <<'PY'
+import openhtf
+from openhtf.output.servers.dashboard_server import DashboardServer
+from openhtf.output.servers.web_gui_server import WebGuiServer
+print("OpenHTF import check passed")
+PY
+  rm -rf "$srcdir/openhtf-check-wheel"
+}
+
+package() {
+  cd "$srcdir/openhtf-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

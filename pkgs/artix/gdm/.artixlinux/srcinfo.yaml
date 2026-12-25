@@ -1,0 +1,107 @@
+---
+version: 51.2-2
+pkgbase:
+  name: gdm
+  pkgdesc: Display manager and login screen
+  pkgver: 51.2
+  pkgrel: 2
+  url: https://gitlab.gnome.org/GNOME/gdm
+  arch:
+    - x86_64
+  license:
+    - GPL-2.0-or-later
+  checkdepends:
+    - check
+  makedepends:
+    - dconf
+    - docbook-xsl
+    - git
+    - glib2-devel
+    - gobject-introspection
+    - meson
+    - plymouth
+    - yelp-tools
+  depends:
+    - accountsservice
+    - audit
+    - bash
+    - gdk-pixbuf2
+    - glib2
+    - glibc
+    - gnome-session
+    - gnome-shell
+    - json-glib
+    - keyutils
+    - libcanberra
+    - libgcc
+    - libgudev
+    - libxau
+    - libxcb
+    - pam
+    - polkit
+    - elogind
+    - libelogind
+    - upower
+  source:
+    - git+https://gitlab.gnome.org/GNOME/gdm.git#tag=51.2
+    - 0001-Xsession-Don-t-start-ssh-agent-by-default.patch
+    - greeter-env-without-systemd.patch
+    - gdm.sysusers
+    - gdm.tmpfiles
+  b2sums:
+    - 3da3625ade536e2c2623dfa5710ba28752e061a322a2c51581761e01f2f0c96e7bf4905a4f1f49564d18c1cd8169694ba8390244f9ea6c390a7a7a0d7cc96dd2
+    - f7e868fdd7cc121433de1572583eb728f4d186cd4f52c6d6c8f2ccf4a3cf781144ff71f704f13571ddb97a1ff4ec55cfa3df25d38737ad19da21e84ddc2d3ee4
+    - b9754e2e19112a7ef669d54d624861a5704e17ba3ddb522e05e00cb79114754927a313d6f3066e9eafd935cc687db24256466e78a90be4b6e6c56b668a5c15ec
+    - 7550c9f551fc60aa1e90d16c77bcd0786c00b34206554afd614fb0902e1e76553d26ba96abb6883f2deb223676ff2f68ddabd19969dd0ab99c1496c65c927b1e
+    - f51ad0c2ee747348aa0caff427544375d049eeb747755545c9b50513756ae24eee546d461b0cc8f2090714e9674df6b789423cc6ebf2a8eb0ea8bc344920e020
+pkgname:
+  - name: gdm
+    groups:
+      - gnome
+    depends:
+      - accountsservice
+      - audit
+      - bash
+      - gdk-pixbuf2
+      - glib2
+      - glibc
+      - gnome-session
+      - gnome-shell
+      - json-glib
+      - keyutils
+      - libcanberra
+      - libgcc
+      - libgudev
+      - libxau
+      - libxcb
+      - pam
+      - polkit
+      - elogind
+      - libelogind
+      - upower
+      - libgdm
+    optdepends:
+      - 'fprintd: fingerprint authentication'
+    backup:
+      - etc/gdm/Xsession
+      - etc/gdm/custom.conf
+      - etc/pam.d/gdm-autologin
+      - etc/pam.d/gdm-fingerprint
+      - etc/pam.d/gdm-launch-environment
+      - etc/pam.d/gdm-password
+      - etc/pam.d/gdm-smartcard
+  - name: libgdm
+    pkgdesc: Display manager and login screen - support library
+    depends:
+      - dconf
+      - glib2
+      - glibc
+      - libgcc
+      - libglib-2.0.so
+      - libgobject-2.0.so
+      - libgio-2.0.so
+      - libelogind.so
+      - libelogind
+    provides:
+      - libgdm.so
+# generated with artixpkg (Atelier local metadata)

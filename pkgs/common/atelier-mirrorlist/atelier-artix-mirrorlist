@@ -1,0 +1,4 @@
+############### Atelier Artix Mirrorlist ###############
+
+## Atelier Artix (SourceForge)
+Server = https://downloads.sourceforge.net/project/atelier-repository/artix/$arch

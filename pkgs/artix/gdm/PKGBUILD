@@ -1,0 +1,165 @@
+# Maintainer: Fabian Bornschein <fabiscafe@artixlinux.org>
+# Maintainer: Jan Alexander Steffens (heftig) <heftig@artixlinux.org>
+# Contributor: Jan de Groot <jgc@artixlinux.org>
+
+pkgbase=gdm
+pkgname=(
+  gdm
+  libgdm
+)
+pkgver=51.2
+pkgrel=2
+pkgdesc="Display manager and login screen"
+url="https://gitlab.gnome.org/GNOME/gdm"
+arch=(x86_64)
+license=(GPL-2.0-or-later)
+depends=(
+  accountsservice
+  audit
+  bash
+  gdk-pixbuf2
+  glib2
+  glibc
+  gnome-session
+  gnome-shell
+  json-glib
+  keyutils
+  libcanberra
+  libgcc
+  libgudev
+  libxau
+  libxcb
+  pam
+  polkit
+  elogind
+  libelogind
+  upower
+)
+makedepends=(
+  dconf
+  docbook-xsl
+  git
+  glib2-devel
+  gobject-introspection
+  meson
+  plymouth
+  yelp-tools
+)
+checkdepends=(check)
+source=(
+  "git+https://gitlab.gnome.org/GNOME/gdm.git#tag=${pkgver/[a-z]/.&}"
+  0001-Xsession-Don-t-start-ssh-agent-by-default.patch
+  greeter-env-without-systemd.patch
+  gdm.sysusers
+  gdm.tmpfiles
+)
+b2sums=('3da3625ade536e2c2623dfa5710ba28752e061a322a2c51581761e01f2f0c96e7bf4905a4f1f49564d18c1cd8169694ba8390244f9ea6c390a7a7a0d7cc96dd2'
+        'f7e868fdd7cc121433de1572583eb728f4d186cd4f52c6d6c8f2ccf4a3cf781144ff71f704f13571ddb97a1ff4ec55cfa3df25d38737ad19da21e84ddc2d3ee4'
+        'b9754e2e19112a7ef669d54d624861a5704e17ba3ddb522e05e00cb79114754927a313d6f3066e9eafd935cc687db24256466e78a90be4b6e6c56b668a5c15ec'
+        '7550c9f551fc60aa1e90d16c77bcd0786c00b34206554afd614fb0902e1e76553d26ba96abb6883f2deb223676ff2f68ddabd19969dd0ab99c1496c65c927b1e'
+        'f51ad0c2ee747348aa0caff427544375d049eeb747755545c9b50513756ae24eee546d461b0cc8f2090714e9674df6b789423cc6ebf2a8eb0ea8bc344920e020')
+
+prepare() {
+  cd gdm
+
+  # Don't start ssh-agent by default
+  patch -Np1 -i ../0001-Xsession-Don-t-start-ssh-agent-by-default.patch
+  # Pass the greeter environment to the session without systemd --user
+  patch -Np1 -i ../greeter-env-without-systemd.patch
+}
+
+build() {
+  local meson_options=(
+    -D at-spi-registryd-dir=/usr/lib
+    -D dbus-sys=/usr/share/dbus-1/system.d
+    -D default-pam-config=arch
+    -D default-path=/usr/local/bin:/usr/local/sbin:/usr/bin
+    -D gdm-xsession=true
+    -D logind-provider=elogind
+    -D pam-services-dir=/etc/pam.d
+    -D pid-file=/run/gdm/gdm.pid
+    -D run-dir=/run/gdm
+    -D selinux=disabled
+    -D systemd-journal=false
+    -D systemdsystemunitdir=no
+    -D systemduserunitdir=no
+  )
+
+  artix-meson gdm build "${meson_options[@]}"
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+_pick() {
+  local p="$1" f d; shift
+  for f; do
+    d="$srcdir/$p/${f#$pkgdir/}"
+    mkdir -p "$(dirname "$d")"
+    mv "$f" "$d"
+    rmdir -p --ignore-fail-on-non-empty "$(dirname "$f")"
+  done
+}
+
+package_gdm() {
+  depends+=(libgdm)
+  optdepends=('fprintd: fingerprint authentication')
+  backup=(
+    etc/gdm/Xsession
+    etc/gdm/custom.conf
+    etc/pam.d/gdm-autologin
+    etc/pam.d/gdm-fingerprint
+    etc/pam.d/gdm-launch-environment
+    etc/pam.d/gdm-password
+    etc/pam.d/gdm-smartcard
+  )
+  groups=(gnome)
+
+  meson install -C build --no-rebuild --destdir "$pkgdir"
+
+  install -d -m0755 "$pkgdir/var/lib/gdm"
+  install -Dm644 "$srcdir/gdm.sysusers" "$pkgdir/usr/lib/sysusers.d/gdm.conf"
+  install -Dm644 "$srcdir/gdm.tmpfiles" "$pkgdir/usr/lib/tmpfiles.d/gdm.conf"
+
+  # Prefer the elogind PAM module over systemd-logind's module.
+  local pamfile
+  for pamfile in "$pkgdir"/etc/pam.d/gdm-*; do
+    if [[ -e /usr/lib/security/pam_elogind.so ]]; then
+      sed -i '/pam_systemd\.so/d' "$pamfile"
+    else
+      sed -i 's/pam_systemd\.so/pam_elogind\.so/g' "$pamfile"
+    fi
+  done
+
+  install -Dm644 /dev/stdin "$pkgdir/usr/share/glib-2.0/schemas/30_org.artixlinux.gdm.gschema.override" <<END
+[org.gnome.login-screen]
+enable-smartcard-authentication=false
+logo='/usr/share/pixmaps/artixlinux-logo-text-dark.svg'
+END
+
+  cd "$pkgdir"
+
+  _pick libgdm usr/include
+  _pick libgdm usr/lib/{girepository-1.0,libgdm*,pkgconfig}
+  _pick libgdm usr/share/{gir-1.0,glib-2.0}
+}
+
+package_libgdm() {
+  pkgdesc+=" - support library"
+  depends=(
+    dconf
+    glib2
+    glibc
+    libgcc
+    libg{lib,object,io}-2.0.so
+    libelogind.so
+    libelogind
+  )
+  provides=(libgdm.so)
+
+  mv libgdm/* "$pkgdir"
+}
+
+# vim:set sw=2 sts=-1 et:

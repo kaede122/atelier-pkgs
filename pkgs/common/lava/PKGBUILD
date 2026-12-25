@@ -1,0 +1,280 @@
+# Maintainer: Atelier Workstation <atelier@localhost>
+pkgbase=lava
+pkgname=(
+  'lava-common'
+  'lava-coordinator'
+  'lava-dispatcher'
+  'lava-dispatcher-host'
+  'lava-server'
+  'lava'
+)
+pkgver=2026.10
+pkgrel=1
+pkgdesc="Linaro Automated Validation Architecture (LAVA)"
+arch=('any')
+url="https://lavasoftware.org"
+license=('GPL-2.0-or-later')
+makedepends=(
+  'python'
+  'python-setuptools'
+  'python-setuptools-scm'
+)
+checkdepends=(
+  'python'
+  'python-aiohttp'
+  'python-asgiref'
+  'python-celery'
+  'python-configobj'
+  'python-defusedxml'
+  'python-django'
+  'python-django-allauth'
+  'python-django-environ'
+  'python-django-filter'
+  'python-django-rest-framework'
+  'python-django-tables2'
+  'python-djangorestframework-filters'
+  'python-drf-extensions'
+  'python-jinja'
+  'python-junit-xml'
+  'python-magic'
+  'python-more-itertools'
+  'python-pexpect'
+  'python-psycopg2'
+  'python-pyudev'
+  'python-pyzmq'
+  'python-requests'
+  'python-sentry_sdk'
+  'python-setproctitle'
+  'python-tap-py'
+  'python-urllib3'
+  'python-whitenoise'
+  'python-yaml'
+)
+options=('!strip' '!debug')
+source=("lava-$pkgver.tar.gz::https://gitlab.com/lava/lava/-/archive/$pkgver/lava-$pkgver.tar.gz")
+sha256sums=('3cff174a10bcaf227a486c83a04a2406e3c651fc81d4725cd52c2a0d80201b5e')
+
+check() {
+  cd "$srcdir/lava-$pkgver"
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  PYTHONPATH="$PWD" python - <<'PY'
+import django
+import os
+
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "lava_server.settings.dev")
+django.setup()
+
+import lava_common.yaml
+import lava_dispatcher.runner
+import lava_dispatcher_host.docker_worker
+import lava_results_app
+import lava_scheduler_app
+import lava_rest_app
+import lava_server
+print("LAVA import check passed with Django %s" % django.get_version())
+PY
+  PYTHONPATH="$PWD" DJANGO_SETTINGS_MODULE=lava_server.settings.dev python manage.py check
+}
+
+package_lava-common() {
+  pkgdesc="LAVA common Python library"
+  depends=(
+    'python'
+    'python-jinja'
+    'python-requests'
+    'python-sentry_sdk'
+    'python-voluptuous'
+    'python-yaml'
+  )
+  cd "$srcdir/lava-$pkgver"
+  rm -rf build
+  SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver" python setup.py install \
+    --root="$pkgdir" --prefix=/usr --no-compile lava-common
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}
+
+package_lava-coordinator() {
+  pkgdesc="LAVA coordinator"
+  depends=(
+    'lava-common'
+    'python'
+  )
+  backup=(
+    'etc/lava-coordinator/lava-coordinator'
+    'etc/lava-coordinator/lava-coordinator.conf'
+  )
+  cd "$srcdir/lava-$pkgver"
+  rm -rf build
+  SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver" python setup.py install \
+    --root="$pkgdir" --prefix=/usr --no-compile lava-coordinator
+  # Keep the shared LAVA egg-info only in lava-common to avoid file conflicts.
+  find "$pkgdir" -type d -name '*.egg-info' -prune -exec rm -rf {} +
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}
+
+package_lava-dispatcher() {
+  pkgdesc="LAVA dispatcher"
+  depends=(
+    'bmap-tools'
+    'e2fsprogs'
+    'fakeroot'
+    'iproute2'
+    'lava-common'
+    'python'
+    'python-aiohttp'
+    'python-configobj'
+    'python-jinja'
+    'python-magic'
+    'python-pexpect'
+    'python-pyudev'
+    'python-requests'
+    'python-sentry_sdk'
+    'python-setproctitle'
+    'python-urllib3'
+    'python-yaml'
+    'tar'
+  )
+  optdepends=(
+    'android-tools: Android sparse image tools'
+    'bridge-utils: network bridge setup (BlackArch)'
+    'debootstrap: Debian rootfs creation'
+    'dfu-util: DFU flashing support'
+    'docker: Docker device support'
+    'git: git source support'
+    'inetutils: telnet client'
+    'nfs-utils: NFS support'
+    'openocd: OpenOCD support'
+    'python-libguestfs: libguestfs filesystem backend'
+    'qemu-img: QEMU image tools'
+    'qemu-system-arm: ARM guest support'
+    'qemu-system-mips: MIPS guest support'
+    'qemu-system-x86: x86 guest support'
+    'rclone: rclone download support'
+    'rpcbind: RPC/NFS support'
+    'rsync: rsync transfer support'
+    'ser2net: serial-over-network support'
+    'sudo: privilege escalation helpers'
+    'tftp-hpa: TFTP server support'
+    'uboot-tools: U-Boot image tools'
+    'unzip: archive extraction'
+    'wget: HTTP downloads'
+    'xz: xz archive support'
+    'zstd: zstd archive support'
+  )
+  backup=(
+    'etc/exports.d/lava-dispatcher-nfs.exports'
+    'etc/lava-dispatcher/lava-worker'
+    'etc/modprobe.d/lava-modules.conf'
+  )
+  cd "$srcdir/lava-$pkgver"
+  rm -rf build
+  SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver" python setup.py install \
+    --root="$pkgdir" --prefix=/usr --no-compile lava-dispatcher
+  find "$pkgdir" -type d -name '*.egg-info' -prune -exec rm -rf {} +
+  # Upstream Debian packaging makes the public key world-readable.
+  find "$pkgdir" -path '*/dynamic_vm_keys/lava.pub' -exec chmod 0644 {} +
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}
+
+package_lava-dispatcher-host() {
+  pkgdesc="LAVA dispatcher host tools"
+  depends=(
+    'lava-common'
+    'python'
+    'python-jinja'
+    'python-pyudev'
+    'python-requests'
+    'python-sentry_sdk'
+    'python-urllib3'
+  )
+  optdepends=(
+    'bpf: bpftool for BPF device support'
+    'docker: Docker device support'
+    'python-bcc: BPF device support'
+  )
+  backup=(
+    'etc/lava-dispatcher-host/lava-docker-worker'
+    'etc/modules-load.d/lava-dispatcher-host-modules.conf'
+  )
+  cd "$srcdir/lava-$pkgver"
+  rm -rf build
+  SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver" python setup.py install \
+    --root="$pkgdir" --prefix=/usr --no-compile lava-dispatcher-host
+  find "$pkgdir" -type d -name '*.egg-info' -prune -exec rm -rf {} +
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}
+
+package_lava-server() {
+  pkgdesc="LAVA server"
+  depends=(
+    'gunicorn'
+    'lava-common'
+    'python'
+    'python-aiohttp'
+    'python-asgiref'
+    'python-celery'
+    'python-defusedxml'
+    'python-django'
+    'python-django-allauth'
+    'python-django-environ'
+    'python-django-filter'
+    'python-django-rest-framework'
+    'python-django-tables2'
+    'python-djangorestframework-filters'
+    'python-drf-extensions'
+    'python-jinja'
+    'python-junit-xml'
+    'python-more-itertools'
+    'python-psycopg2'
+    'python-pyzmq'
+    'python-requests'
+    'python-tap-py'
+    'python-whitenoise'
+    'python-yaml'
+  )
+  optdepends=(
+    'apache: Apache/mod_wsgi deployment (upstream etc/apache2 config)'
+    'openssh: ssh worker support'
+    'postgresql: PostgreSQL database server and psql client'
+    'python-django-auth-ldap: LDAP authentication backend'
+    'python-django-debug-toolbar: Django debug toolbar when enabled'
+    'python-elasticsearch: Elasticsearch log backend'
+    'python-gevent: gevent gunicorn worker class'
+    'python-ldap: LDAP commands and Debian SSO support'
+    'python-pymongo: MongoDB job output backend'
+    'python-redis: Redis-backed Celery broker'
+  )
+  backup=(
+    'etc/apache2/sites-available/lava-server.conf'
+    'etc/lava-server/env.yaml'
+    'etc/lava-server/lava-celery-worker'
+    'etc/lava-server/lava-publisher'
+    'etc/lava-server/lava-scheduler'
+    'etc/lava-server/lava-server-gunicorn'
+  )
+  cd "$srcdir/lava-$pkgver"
+  rm -rf build
+  SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver" python setup.py install \
+    --root="$pkgdir" --prefix=/usr --no-compile lava-server
+  find "$pkgdir" -type d -name '*.egg-info' -prune -exec rm -rf {} +
+  # Arch/Artix gunicorn only ships /usr/bin/gunicorn (no Debian gunicorn3).
+  sed -i 's#/usr/bin/gunicorn3#/usr/bin/gunicorn#' \
+    "$pkgdir/usr/lib/systemd/system/lava-server-gunicorn.service"
+  # Drop the Debian-only invoke-rc.d hook from logrotate; it does not exist
+  # on Arch/Artix and fails when logrotate runs the postrotate script.
+  sed -i '/^[[:space:]]*postrotate[[:space:]]*$/,/^[[:space:]]*endscript[[:space:]]*$/d' \
+    "$pkgdir/etc/logrotate.d/lava-server-gunicorn-log"
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}
+
+package_lava() {
+  pkgdesc="LAVA metapackage (server, dispatcher and coordinator)"
+  depends=(
+    'lava-common'
+    'lava-coordinator'
+    'lava-dispatcher'
+    'lava-dispatcher-host'
+    'lava-server'
+  )
+  install -Dm644 "$srcdir/lava-$pkgver/COPYING" "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}

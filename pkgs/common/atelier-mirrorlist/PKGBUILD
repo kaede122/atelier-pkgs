@@ -1,0 +1,28 @@
+pkgname=atelier-mirrorlist
+pkgver=1.0.0
+pkgrel=1
+pkgdesc='Atelier package repository mirrorlists for pacman'
+arch=('any')
+url='https://sourceforge.net/projects/atelier-repository/'
+license=('MIT')
+backup=(
+  'etc/pacman.d/atelier-common-mirrorlist'
+  'etc/pacman.d/atelier-artix-mirrorlist'
+)
+source=(
+  'atelier-common-mirrorlist'
+  'atelier-artix-mirrorlist'
+  'LICENSE'
+)
+sha256sums=('e4db8ca90050eeea17c043993beaf55e561f5812453f7903f54dd1a2c1ab4fcd'
+            'edc17b8a7152bbc78a13658cad9604af93a0cc9f0e076a16a75aaa606805ef1a'
+            '83068b68324894ca409d21720d7292c65140db577245a95ffbfac783f5e5c877')
+
+package() {
+    install -Dm644 "$srcdir/atelier-common-mirrorlist" \
+        "$pkgdir/etc/pacman.d/atelier-common-mirrorlist"
+    install -Dm644 "$srcdir/atelier-artix-mirrorlist" \
+        "$pkgdir/etc/pacman.d/atelier-artix-mirrorlist"
+    install -Dm644 "$srcdir/LICENSE" \
+        "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

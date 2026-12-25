@@ -1,0 +1,40 @@
+# Maintainer: Atelier Workstation <atelier@localhost>
+# Based on AUR python-setuptools-protobuf 0.1.13-1, adapted for Atelier:
+# local source archive, SPDX license and license installation. The optional
+# python-mypy-protobuf dependency is not packaged in the target repositories.
+pkgname=python-setuptools-protobuf
+_name=setuptools-protobuf
+pkgver=0.1.13
+pkgrel=2
+pkgdesc="Plugin for setuptools that adds support for compiling protobuf files"
+arch=('any')
+url="https://github.com/jelmer/$_name"
+license=('Apache-2.0')
+depends=(
+  'python'
+  'python-setuptools'
+)
+makedepends=(
+  'python-build'
+  'python-installer'
+  'python-wheel'
+)
+options=('!strip')
+source=("${_name}-${pkgver}.tar.gz::https://github.com/jelmer/setuptools-protobuf/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('25fe7d933fe07fa4327efb5e3b5d42ccece1917bc4aa0946b6332cf7ad35ee1c')
+
+build() {
+  cd "$srcdir/${_name}-${pkgver}"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "$srcdir/${_name}-${pkgver}"
+  PYTHONPATH="$PWD" python -c "import setuptools_protobuf"
+}
+
+package() {
+  cd "$srcdir/${_name}-${pkgver}"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

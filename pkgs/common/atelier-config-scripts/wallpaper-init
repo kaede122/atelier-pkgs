@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+
+set -Eeuo pipefail
+
+STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+PICTURES_DIR="${XDG_PICTURES_DIR:-$HOME/Pictures}"
+WALL_DIR="$PICTURES_DIR/atelier-wallpaper-packs"
+CURRENT="$WALL_DIR/.current"
+FALLBACK_WALL_DIR="/usr/share/atelier/configs/wallpaper-packs/Pictures/atelier-wallpaper-packs"
+LOG_DIR="$STATE_HOME/nuroneko"
+LOG_FILE="$LOG_DIR/awww-daemon.log"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
+log() {
+    printf '[wallpaper-init] %s\n' "$*" >&2
+}
+
+collect_images() {
+    local dir="$1"
+    [[ -d "$dir" ]] || return 0
+    find "$dir" -mindepth 1 -name '.*' -prune -o -type f \
+        \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.gif' \) \
+        -print0 2>/dev/null | sort -z
+}
+
+mkdir -p -- "$WALL_DIR" "$LOG_DIR"
+
+for bin in awww awww-daemon find sort readlink; do
+    if ! command -v "$bin" >/dev/null 2>&1; then
+        log "Required command not found: $bin"
+        exit 127
+    fi
+done
+
+# Awww 0.12 accepts argb/abgr/rgb/bgr; xrgb is invalid.
+if ! awww query >/dev/null 2>&1; then
+    awww-daemon --format argb >>"$LOG_FILE" 2>&1 </dev/null &
+fi
+
+ready=false
+for _ in {1..100}; do
+    if awww query >/dev/null 2>&1; then
+        ready=true
+        break
+    fi
+    sleep 0.1
+done
+
+if [[ "$ready" != true ]]; then
+    log "Awww daemon did not become ready. Check: $LOG_FILE"
+    exit 1
+fi
+
+IMG=""
+if [[ -L "$CURRENT" ]]; then
+    IMG="$(readlink -f -- "$CURRENT" 2>/dev/null || true)"
+elif [[ -f "$CURRENT" ]]; then
+    IMG="$CURRENT"
+fi
+
+if [[ ! -f "$IMG" ]]; then
+    mapfile -d '' images < <(collect_images "$WALL_DIR")
+
+    if (( ${#images[@]} == 0 )); then
+        mapfile -d '' images < <(collect_images "$FALLBACK_WALL_DIR")
+    fi
+
+    if (( ${#images[@]} == 0 )); then
+        log "No wallpaper images found in $WALL_DIR or $FALLBACK_WALL_DIR"
+        exit 1
+    fi
+
+    IMG="${images[0]}"
+fi
+
+if [[ ! -x "$SCRIPT_DIR/wallpaper-set" ]]; then
+    log "wallpaper-set is missing or not executable: $SCRIPT_DIR/wallpaper-set"
+    exit 127
+fi
+
+exec "$SCRIPT_DIR/wallpaper-set" "$IMG"

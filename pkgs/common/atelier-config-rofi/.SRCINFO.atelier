@@ -1,0 +1,23 @@
+pkgbase = atelier-config-rofi
+	pkgdesc = Atelier template: Rofi launcher themes and modes (Nuroneko)
+	pkgver = 1.1.1
+	pkgrel = 2
+	url = https://github.com/AikoAii/nuroneko
+	arch = any
+	license = MIT
+	source = config.rasi
+	source = clipboard.rasi
+	source = emoji.rasi
+	source = keybinds.rasi
+	source = selecting.rasi
+	source = theme.rasi
+	source = LICENSE
+	sha256sums = 27881093db55141fc7a80ae77df4911dd62f6db00a37edcc92170f8ae2a8fddb
+	sha256sums = 799c7326136944a446d717e7ca120590c0052f8db03627099e5f82242b73d5ef
+	sha256sums = b2e0f4a671a4f72d3836133f4e51c3a2769d8b799496675e5481c5ed32cd8662
+	sha256sums = cbd3385572cdc4e16d2475e6b5db05460ab703dd09790e3beb8501aa7db07398
+	sha256sums = a071145b23e6d7f974c8fd4b3a2fd763629abd100cc607a0a21d70c6996f7556
+	sha256sums = 3ebd09f04af1d57d98e2b55cb614dc223f7302ee83fab37c4cdc2d303bab8131
+	sha256sums = ae648d90289d4a6c4858e3baa9961f498c690898ea99d31eb13a62c6aba8033d
+
+pkgname = atelier-config-rofi

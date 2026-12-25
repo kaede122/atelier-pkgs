@@ -1,0 +1,17 @@
+pkgbase = atelier-mirrorlist
+	pkgdesc = Atelier package repository mirrorlists for pacman
+	pkgver = 1.0.0
+	pkgrel = 1
+	url = https://sourceforge.net/projects/atelier-repository/
+	arch = any
+	license = MIT
+	backup = etc/pacman.d/atelier-common-mirrorlist
+	backup = etc/pacman.d/atelier-artix-mirrorlist
+	source = atelier-common-mirrorlist
+	source = atelier-artix-mirrorlist
+	source = LICENSE
+	sha256sums = e4db8ca90050eeea17c043993beaf55e561f5812453f7903f54dd1a2c1ab4fcd
+	sha256sums = edc17b8a7152bbc78a13658cad9604af93a0cc9f0e076a16a75aaa606805ef1a
+	sha256sums = 83068b68324894ca409d21720d7292c65140db577245a95ffbfac783f5e5c877
+
+pkgname = atelier-mirrorlist

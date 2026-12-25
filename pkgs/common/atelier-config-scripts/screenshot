@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+
+set -Eeuo pipefail
+
+DIR="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"
+FILE="$DIR/$(date +%Y-%m-%d_%H-%M-%S).png"
+
+mkdir -p "$DIR"
+
+notify() {
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send -i camera-photo "Screenshot" "$1" >/dev/null 2>&1 || true
+    fi
+}
+
+copy() {
+    if command -v wl-copy >/dev/null 2>&1; then
+        wl-copy <"$FILE" >/dev/null 2>&1 || true
+    fi
+}
+
+usage() {
+    echo "Usage: screenshot {full|region|active}" >&2
+    exit 2
+}
+
+case "${1:-}" in
+full)
+    grim "$FILE"
+    copy
+    notify "Fullscreen saved and copied"
+    ;;
+
+region)
+    if ! GEOM="$(slurp)"; then
+        exit 0
+    fi
+    if [[ -z "$GEOM" ]]; then
+        exit 0
+    fi
+    grim -g "$GEOM" "$FILE"
+    copy
+    notify "Region saved and copied"
+    ;;
+
+active)
+    GEOM="$(hyprctl activewindow -j | jq -r 'if (.at and .size) then "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])" else empty end')"
+    if [[ -z "$GEOM" ]]; then
+        notify "No active window"
+        exit 1
+    fi
+    grim -g "$GEOM" "$FILE"
+    copy
+    notify "Active window saved and copied"
+    ;;
+
+*)
+    usage
+    ;;
+esac
